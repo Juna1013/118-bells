@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>除夜の鐘</title>
-<meta name="claude:search" content="大晦日の雪の夜、鐘楼に吊られた梵鐘を細部まで作り込んだ 3D モデル。回して眺め、撞木を引いて鐘を撞くと音と余韻が響き、百八打まで数える。竜頭・乳・撞座など各部の名称と解説つき。Joya no kane, a detailed interactive 3D Japanese temple bell (bonsho) you can orbit and ring 108 times at New Year's Eve.">
+<meta name="claude:search" content="大晦日の雪の夜、鐘楼に吊られた梵鐘を細部まで作り込んだ 3D モデル。回して眺め、水素からオガネソンまで118の元素でできた鐘を順に撞き、素材ごとの音と姿の違いを聞き比べる。108打で年が明ける。青銅の鐘に切り替えると、竜頭・乳・撞座など各部の名称と解説も見られる。Joya no kane, a detailed interactive 3D Japanese temple bell (bonsho) you can orbit and ring, recast in each of the 118 chemical elements, or in bronze.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -177,7 +177,7 @@ const setPace = p => { pace = p; nextAuto = clock; $('gp').querySelectorAll('but
 const runPace = () => { if (!pace || qk || hold || want || armed || clock < nextAuto) return; const T0 = min(.75, pace * .8); if (done) goZ(Z + 1, min(.6, pace * .4)); quick(T0); nextAuto = clock + pace; };
 const setGen = (b, z = 1) => {
   const first = b && !genso; if (first) genso = buildGenso(K, bell, BY); if (auto) setAuto(false); if (naming) setNames(false); setPace(0); snd.hush(); gen = b; ringN(b ? MAX : 108); vista = false; queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; if (!b) dawn = 1e-4;
-  document.body.classList.toggle('gen', b); $('gen').setAttribute('aria-pressed', b); for (const i of ['e', 'gc', 'gp', 'w', 'gx']) $(i).hidden = !b; $('auto').hidden = b; $('names').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
+  document.body.classList.toggle('gen', b); $('gen').textContent = b ? '青銅で撞く' : '元素で撞く'; for (const i of ['e', 'gc', 'gp', 'w', 'gx']) $(i).hidden = !b; $('auto').hidden = b; $('names').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
   size(); genso.enable(b); if (b) { if (solo) setSolo(false); goZ(z); pick('梵鐘'); notice(); if (first) R.compile(scene, cam); } else { count = 0; show(); } R.shadowMap.needsUpdate = true;
 };
 { // 周期表
@@ -223,7 +223,7 @@ const labels = () => {
 };
 
 /* ── 操作 ── */
-const vb = $('v'); vb.innerHTML = Object.keys(views).map((k, i) => `<button id="view${i}" data-v="${k}">${k}</button>`).join('') + '<hr><div class="g" id="gc" hidden><span>聞き比べ</span>' + [82, 79, 29, 13, 4].map(z => `<button data-r="${z}">${EL[z].name}</button>`).join('') + '</div><div class="g" id="gp" hidden><span>続けて撞く</span>' + [[3, '3秒ごと'], [1, '1秒ごと'], [.25, '早送り']].map(([p, t]) => `<button data-p="${p}" aria-pressed="false">${t}</button>`).join('') + '</div><p id="w" hidden></p>' + [['gen', '元素で撞く'], ['names', '各部の名称'], ['solo', '鐘だけ見る'], ['auto', '続けて撞く'], ['mute', '音を消す'], ['gx', '音の差を誇張']].map(([i, t]) => `<button id="${i}" aria-pressed="false">${t}</button>`).join('');
+const vb = $('v'); vb.innerHTML = Object.keys(views).map((k, i) => `<button id="view${i}" data-v="${k}">${k}</button>`).join('') + '<hr><div class="g" id="gc" hidden><span>聞き比べ</span>' + [82, 79, 29, 13, 4].map(z => `<button data-r="${z}">${EL[z].name}</button>`).join('') + '</div><div class="g" id="gp" hidden><span>続けて撞く</span>' + [[3, '3秒ごと'], [1, '1秒ごと'], [.25, '早送り']].map(([p, t]) => `<button data-p="${p}" aria-pressed="false">${t}</button>`).join('') + '</div><p id="w" hidden></p>' + [['gen', '元素で撞く'], ['names', '各部の名称'], ['solo', '鐘だけ見る'], ['auto', '続けて撞く'], ['mute', '音を消す'], ['gx', '音の差を誇張']].map(([i, t]) => `<button id="${i}"${i === 'gen' ? '' : ' aria-pressed="false"'}>${t}</button>`).join('');
 $('gx').hidden = true; const mark = () => vb.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
 const pick = (k, now) => { cur = k; const [p, t, f] = views[k]; if (solo && ['全景', '軒下', '屋根'].includes(k)) setSolo(false); go(p, t, f, now); mark(); };
 const setSolo = b => { solo = b; $('solo').setAttribute('aria-pressed', b); shoro.visible = !b; garden.children.forEach(o => { if (!o.isLight) o.visible = !b; }); snow.visible = !b; R.shadowMap.needsUpdate = true; if (b && !['梵鐘', '竜頭', '撞座', '銘文', '鐘の中'].includes(cur)) pick('梵鐘'); };
@@ -248,9 +248,9 @@ const frame = now => {
   comp.render(dt); if (naming) labels();
   if (++frames > 20 && dpr > 1) { slow = lerp(slow, raw, .06); if (slow > .034 && frames > 70) { dpr = max(1, dpr - .35); frames = 0; slow = 0; size(); } }
 };
+{ let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} const z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h !== '青銅' && h !== 'bronze') { await step('元素の鐘を支度しています', 96); setGen(true, z >= 1 && z <= MAX ? z : 1); } }   // はじめは元素の鐘。#79 / #Au / #金 でその元素、#青銅 / #bronze で青銅の鐘
 await step('除夜の支度が整いました', 100); R.shadowMap.needsUpdate = true; R.compile(scene, cam); requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }));
-{ const h = decodeURIComponent(location.hash.slice(1)), z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h === '元素' || h === 'genso') setGen(true); else if (z >= 1 && z <= MAX) setGen(true, z); }   // #元素 / #79 / #Au / #金 で直接開く
 window.joya = { setGen, jump, ring1, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, ex, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, pick, setSolo, setNames, pickPart, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
