@@ -106,7 +106,7 @@ const rim = new T.SpotLight(0x9fc0ff, 34, 12, .5, .9, 2); rim.position.set(-3.6,
 const lamp = new T.PointLight(0xffc48a, 4.2, 6, 2); lamp.position.set(-.75, 3.05, .75);
 const fill = new T.PointLight(0xffc590, 2.4, 5, 2); fill.position.set(1.35, .85, 1.05);
 scene.add(moon, moon.target, hemi, key, key.target, rim, rim.target, lamp, fill);
-const lan = garden.userData.lights.map((p, i) => { const l = new T.PointLight(i >= 5 ? 0xffc794 : 0xffac66, i >= 5 ? 9 : 4.5, i >= 5 ? 9 : 5, 2); l.position.copy(p); l.userData.b = l.intensity; garden.add(l); return l; });
+const lan = garden.userData.lights.map((p, i) => { const l = new T.PointLight(i >= 5 ? 0xff3a2c : 0xffac66, i >= 5 ? 2.6 : 4.5, i >= 5 ? 4.5 : 5, 2); l.position.copy(p); l.userData.b = l.intensity; garden.add(l); return l; });
 { // 環境マップ（青銅の映り込み）: 夜空・提灯・雪明かり
   const e = new T.Scene(), box = (c, i, s, p) => { const m = new T.Mesh(new T.SphereGeometry(1, 24, 16), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i) })); m.scale.set(...s); m.position.set(...p); e.add(m); };
   e.add(new T.Mesh(new T.SphereGeometry(50, 32, 24), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 d;void main(){float y=normalize(d).y;gl_FragColor=vec4(mix(mix(vec3(.10,.12,.22),vec3(.02,.03,.08),smoothstep(0.,.7,y)),vec3(.17,.17,.23),smoothstep(.05,-.25,y)),1.);}' })));

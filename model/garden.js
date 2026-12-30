@@ -1,4 +1,4 @@
-// 素材、夜空、雪の境内、石灯籠、高張提灯、杉木立、本堂の遠景
+// 素材、夜空、雪の境内、石灯籠、置き行灯、杉木立、本堂の遠景
 window.buildMaterials = (K) => {
   const { T, canvas, tex, fbm, noise, clamp, lerp, normalCanvas, smooth } = K;
   const make = (n, f, k, o = {}) => { const h = new Float32Array(n * n), c = canvas(n, n), g = c.getContext('2d'), im = g.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const [z, v, tint = 0] = f(i / n, j / n), q = j * n + i; h[q] = z; const a = clamp(v) * 255; im.data[q * 4] = a * (1 + tint * .12); im.data[q * 4 + 1] = a; im.data[q * 4 + 2] = a * (1 - tint * .16); im.data[q * 4 + 3] = 255; } g.putImageData(im, 0, 0); return { map: tex(c, { srgb: true, ...o }), normalMap: tex(normalCanvas(h, n, n, k), o) }; };
@@ -32,7 +32,7 @@ window.buildMaterials = (K) => {
 };
 
 window.buildGarden = (K, M) => {
-  const { T, V, lerp, clamp, smooth, rnd, noise, fbm, Acc, at, stone, line, circle, rect, canvas, tex } = K, { PI, sin, cos, hypot, max, min, abs } = Math, GY = -.95;
+  const { T, V, lerp, clamp, smooth, rnd, noise, fbm, Acc, at, stone, line, circle, rect, canvas, tex } = K, { PI, sin, cos, hypot, max, min, abs, sqrt, exp } = Math, TAU = PI * 2, GY = -.95;
   const G = new T.Group(); G.name = '境内';
   // 夜空
   const sky = new T.Mesh(new T.SphereGeometry(180, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { dawn: { value: 0 } }, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -66,13 +66,29 @@ window.buildGarden = (K, M) => {
     lights.push(V(0, 1.42, 0).applyMatrix4(m)); };
   toro(-3.05, 5.7, 1, .2); toro(3.05, 5.7, 1, -.1); toro(5.4, 1.6, .92, .3); toro(-3.6, 11.5, 1, .1); toro(-5.2, .8, .92, .4);
 
-  // 高張提灯
-  const wd = new Acc(), pc = canvas(1024, 512), g = pc.getContext('2d'); const gd = g.createLinearGradient(0, 0, 0, 512); gd.addColorStop(0, '#c98a4e'); gd.addColorStop(.3, '#ffe2ae'); gd.addColorStop(.62, '#fff0cc'); gd.addColorStop(1, '#d99a5c'); g.fillStyle = gd; g.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(90,40,10,.24)'; g.fillRect(0, i * 17.1, 1024, 2.5); } g.fillStyle = '#1a0f0a'; g.fillRect(0, 0, 1024, 26); g.fillRect(0, 486, 1024, 26); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 172px "Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif'; for (const x of [256, 768]) { g.fillText('除', x, 168); g.fillText('夜', x, 346); }
-  const pt = tex(pc, { srgb: true }); const paper = new T.MeshStandardMaterial({ name: '提灯', map: pt, emissiveMap: pt, emissive: 0xffc58a, emissiveIntensity: .95, roughness: 1, color: 0x2a2018 }), pa = new Acc();
-  for (const s of [-1, 1]) { const x = s * 1.98, z = 4.25, y = gh(x, z); wd.beam(V(x, y - .1, z), V(x, y + 2.75, z), .06, .06, { up: V(0, 0, 1) }); wd.beam(V(x, y + 2.62, z - .06), V(x, y + 2.62, z + .40), .04, .045); wd.beam(V(x, y + 1.62, z - .02), V(x, y + 1.62, z + .40), .035, .035); wd.beam(V(x, y + 2.40, z), V(x, y + 2.60, z + .2), .025, .03);
-    const pr = Array.from({ length: 73 }, (_, i) => { const t = i / 72; return [(.085 + .125 * sin(PI * t) ** .42) * (1 + .010 * cos(t * 30 * 2 * PI)), .80 * t]; }), lg = new T.LatheGeometry(pr.map(p => new T.Vector2(...p)), 48); pa.geo(lg, at(x, y + 1.70, z + .26, PI / 2)); for (const [yy, h] of [[1.66, .05], [2.49, .05]]) wd.lathe([[1e-3, 0], [.098, 0], [.098, h], [1e-3, h]], 32, at(x, y + yy, z + .26), { c: .15 }); wd.tube([V(x, y + 2.54, z + .26), V(x, y + 2.62, z + .26)], .006, { n: 6, up: V(1, 0, 0) }); lights.push(V(x, y + 2.1, z + .26)); }
-  const chochin = pa.build(paper); chochin.castShadow = false; chochin.name = '高張提灯'; G.add(chochin);
+  // 祭りの置き行灯: 黒い木枠の中に、赤い和紙の筒。下から照らす
+  const fr = new Acc(), pa = new Acc(), hi = new Acc(), pc = canvas(1536, 1728), g = pc.getContext('2d');
+  { const W = 1536, H = 1728;
+    const gd = g.createLinearGradient(0, 0, 0, H); for (const [t, c] of [[0, '#c4142a'], [.35, '#d81a30'], [.7, '#ea2437'], [1, '#ff4048']]) gd.addColorStop(t, c); g.fillStyle = gd; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) { const x = rnd() * W, y = rnd() * H, q = rnd() * TAU, l = 6 + rnd() * 26; g.strokeStyle = i % 2 ? 'rgba(255,190,170,.07)' : 'rgba(70,0,10,.09)'; g.lineWidth = 1 + rnd() * 1.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cos(q) * l * .5 + 4, y + sin(q) * l * .5, x + cos(q) * l, y + sin(q) * l); g.stroke(); }
+    g.fillStyle = '#f1ddca'; g.fillRect(0, 0, W, 62);
+    const lo = g.createLinearGradient(0, H * .70, 0, H); lo.addColorStop(0, 'rgba(255,120,110,0)'); lo.addColorStop(.6, 'rgba(255,150,135,.34)'); lo.addColorStop(.88, 'rgba(255,196,170,.62)'); lo.addColorStop(1, 'rgba(255,232,208,.94)'); g.fillStyle = lo; g.fillRect(0, H * .70, W, H * .3);
+    g.fillStyle = 'rgba(90,0,12,.35)'; g.fillRect(0, 0, 5, H); }
+  const pt = tex(pc, { srgb: true }), paper = new T.MeshStandardMaterial({ name: '行灯の和紙', map: pt, emissiveMap: pt, emissive: 0xffffff, emissiveIntensity: 1.05, roughness: 1, color: 0x2a2422, side: T.DoubleSide });
+  paper.onBeforeCompile = o => { o.fragmentShader = o.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=1.+3.2*pow(1.-vEmissiveMapUv.y,7.);'); };   // 灯りに近い裾ほど明るい
+  for (const s of [-1, 1]) { const x = s * 1.70, z = 3.02, y = gh(x, z) - .03, m = at(x, y, z, -s * .34), A = .215, H = 1.30, P = .052, U = V(0, 0, 1), q = (a, h, b) => V(a, h, b).applyMatrix4(m), ax = V(1, 0, 0).transformDirection(m), az = U.clone().transformDirection(m), o = { ch: .005, c: 1 };
+    for (const a of [-A, A]) for (const b of [-A, A]) fr.beam(q(a, -.08, b), q(a, H, b), P, P, { ...o, up: az });
+    for (const [h, w] of [[.155, .058], [1.09, .058], [H - .022, .046]]) for (const k of [-A, A]) { fr.beam(q(-A, h, k), q(A, h, k), P * .86, w, o); fr.beam(q(k, h, -A), q(k, h, A), P * .86, w, o); }
+    // 天板と、丸い格子の煙出し
+    fr.geo(new T.BoxGeometry(A * 2 + .11, .026, A * 2 + .11), m.clone().multiply(at(0, H + .012, 0)), 1); fr.lathe([[.150, H + .024], [.150, H + .040], [.128, H + .042], [.128, H + .024]], 40, m);
+    for (let i = 0; i < 6; i++) { const t = i * PI / 6; fr.tube(Array.from({ length: 17 }, (_, j) => { const e = j / 16 * PI; return q(cos(e) * .137 * cos(t), H + .036 + sin(e) * .092, cos(e) * .137 * sin(t)); }), .0055, { n: 6, up: V(sin(t), .01, -cos(t)) }); }
+    for (const e of [.42, .85]) fr.geo(new T.TorusGeometry(.137 * cos(e), .005, 6, 40), m.clone().multiply(at(0, H + .036 + .092 * sin(e), 0, 0, 1, PI / 2)), 1); fr.lathe([[.018, H + .122], [.024, H + .130], [.014, H + .146], [1e-3, H + .150]], 16, m);
+    // 和紙の筒と、足もとの灯
+    pa.geo(new T.CylinderGeometry(.148, .148, 1.10, 72, 1, true), m.clone().multiply(at(0, .665, 0, PI + s * .5)), 1);
+    fr.geo(new T.BoxGeometry(A * 2, .018, A * 2), m.clone().multiply(at(0, .062, 0)), 1); hi.geo(new T.CylinderGeometry(.128, .138, .034, 40), m.clone().multiply(at(0, .092, 0)), 1);
+    lights.push(q(0, .30, 0)); }
+  const andon = pa.build(paper), waku = fr.build(new T.MeshStandardMaterial({ name: '黒塗り', color: 0x17120f, roughness: .46 })), hiza = hi.build(new T.MeshBasicMaterial({ name: '行灯の灯', color: new T.Color(3.0, 2.3, 1.9) }));
+  andon.castShadow = waku.castShadow = hiza.castShadow = false; andon.name = '行灯'; waku.name = '行灯の枠'; hiza.name = '行灯の灯'; G.add(andon, waku, hiza);
 
   // 杉木立
   const bc = canvas(256, 256), bg = bc.getContext('2d'); bg.strokeStyle = '#fff'; bg.lineCap = 'round';
@@ -100,7 +116,6 @@ window.buildGarden = (K, M) => {
 
   const stM = M.snowy(M.stone.clone(), .82, .9); stM.name = '石灯籠'; const sm = st.build(stM); sm.name = '石灯籠'; G.add(sm);
   const pvM = M.snowy(M.stone.clone(), 1.02, .75); pvM.name = '参道石'; const pm = pv.build(pvM); pm.castShadow = false; pm.name = '参道'; G.add(pm);
-  const wm = wd.build(M.wood); wm.name = '提灯竿'; G.add(wm);
   const gl = glow.build(new T.MeshBasicMaterial({ name: '火袋', color: new T.Color(3.4, 1.75, .62) })); gl.castShadow = gl.receiveShadow = false; gl.name = '火袋'; G.add(gl);
   G.userData = { lights, sky, gh, groundM: snowM };
   return G;
