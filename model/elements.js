@@ -49,6 +49,6 @@ window.ELEMENTS = (() => {
 
 // fate.js の raw か fixed → 合成音の指定。高さは銅（220Hz）との比。cut: 鐘が壊れたり消えたりして音が途切れるまでの秒
 window.elementTone = s => s.state !== 'solid' ? { kind: s.state, tick: s.half ? s.logHalf : 0 } : {
-  kind: 'bell', f: 220 * s.ratio, dec: s.dec * .40 * (s.brk && !s.brk.whole ? (s.brk.X > 1 ? .22 : .8) : 1), bright: s.bright, tick: s.half ? s.logHalf : 0, cut: s.vanish ? .1 + .8 * (s.logHalf + 3.2) / 4.4 : { shatter: .28, evap: .22, tear: s.tearAt + .1 }[s.fx] || 0,
-  fx: { shatter: 'crash', chip: 'chip', heavy: 'creak', spark: 'spark', crit: 'boom', evap: 'boom' }[s.fx],
+  kind: 'bell', f: 220 * s.ratio, dec: s.dec * .40 * (s.brk && !s.brk.whole ? (s.brk.X > 1 ? .22 : .8) : 1), bright: s.bright, tick: s.half ? s.logHalf : 0, cut: s.vanish ? .1 + .8 * (s.logHalf + 3.2) / 4.4 : { shatter: .28, evap: .22, crit: .55, tear: s.tearAt + .1 }[s.fx] || 0,
+  fx: { shatter: 'crash', chip: 'chip', heavy: 'creak', spark: 'spark', evap: 'boom' }[s.fx],
   fp: s.brk ? { pitch: Math.min(1.9, Math.max(.5, s.ratio ** .7)), n: Math.min(2.2, Math.max(.6, (.14 / s.brk.s) ** 1.2)), k: Math.min(1.5, .35 + .55 * s.brk.v) } : { k: s.pow || 1 }, loud: Math.min(1.7, Math.max(.6, s.ratio ** -.35)) };

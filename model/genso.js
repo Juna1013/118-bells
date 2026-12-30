@@ -124,7 +124,7 @@ window.buildGenso = (K, bell, BY, still = false) => {
   // 次の鐘へ。砕けたかけら、落ちた鐘、流れた液体は、来た道をたどって元の形に戻り、そのあいだに下から上へ次の素材に変わる。e は fate.js の raw か fixed
   const set = (e, d = .7) => {
     const back = { melt: min(2, u.uMelt.value), brk: sh.live ? sh.head : 0, chip: chips.visible ? min(1.2, hu.q.value) : 0, sq, drop, R: pool.visible ? du.uR.value : 0 }; rw = back.melt || back.brk || back.chip || sq || drop || back.R ? back : null; prev = cur; setP('A', cur || e, gone || !cur); u.uDecA.value = u.uDecB.value; u.uDecB.value = 0; if (u.uDecA.value > .9) u.uPA.value.z = 0;
-    u.uStA.value.copy(u.uStB.value); u.uSk.value.set(u.uSk.value.y, 0, u.uSk.value.w, .85); brk = false; u.uCrt.value.z = u.uCrt.value.w; u.uCrt.value.w = 0; u.uCk.value.set(u.uCk.value.y, 0); dropV = -1; sqTo = 0; meltIn = 0; cs = 1; fireTo = 0; lit = false; age = 0; decK = 2.6; flash = 0;
+    u.uStA.value.copy(u.uStB.value); u.uSk.value.set(u.uSk.value.y, 0, u.uSk.value.w, .85); brk = false; u.uCrt.value.z = u.uCrt.value.w; u.uCrt.value.w = 0; u.uCk.value.set(u.uCk.value.y, 0); dropV = -1; sqTo = 0; meltIn = 0; cs = 1; boom = 0; fireTo = 0; lit = false; age = 0; decK = 2.6; flash = 0;
     setP('B', e); cur = e; melt = -1; gone = false; dec = decTo = 0; hit = 99; cutT = 0; cutD = max(.05, d); u.uCut.value = 0; busy = d + .2;
     sk = skTo = e.ice ? 0 : e.frost || 0; u.uSk.value.y = sk; if (sk) { u.uSk.value.w = .6; u.uStB.value.set('#e6eef6'); } else u.uStB.value.set(e.tint || '#000');
     u.uHotA.value.copy(u.uHot.value); hot = 0; hotTo = e.hot && e.fx !== 'crit' ? min(.85, e.hotK) : 0; hotC.setRGB(...(e.hot || [0, 0, 0]));
@@ -150,7 +150,7 @@ window.buildGenso = (K, bell, BY, still = false) => {
     else if (x === 'bubble') { skTo = cur.amt; burst(4, '#e8eef4', 1); pa = .16; }
     else if (x === 'spark') { skTo = cur.amt; burst(5, '#ffb24a'); }
     else if (x === 'crumble' || x === 'dust') { skTo = .95; decTo = cur.amt; decK = .35 + cur.amt * 1.6; u.uGlow.value.set('#000'); burst(6, tint); pu.spr.value = 3.2; busy = 4.5; }
-    else if (x === 'crit') { flash = 1; hotTo = 1; lampC.set('#5aa0ff'); burst(4, '#8fc4ff', 0); pa = .10; }
+    else if (x === 'crit') { flash = 1; hotTo = 1.6; lampC.set('#5aa0ff'); burst(4, '#8fc4ff', 0); pa = .10; boom = still ? .5 : quick ? .05 : .42; }        // 青い光のあと、boom 秒で爆発する（barrier.js）
     else if (x === 'evap') { goneK = 11; decTo = 1.1; burst(3, '#ffd9a0'); pu.spr.value = .35; u.uGlow.value.set('#ffc98a'); hotC.setRGB(1, .8, .5); hotTo = 2; gone = true; busy = 3; if (cur.burn) { fireTo = 0; surge = 1.6; } }
     else if (cur.vanish) { const k = (1.2 - cur.logHalf) / 4.36; goneK = 2.2 * 11 ** k; decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.spr.value = 2.2 / goneK; pu.col.value.set(cur.glow || '#ffd9a0').lerp(C('#bcd4ff'), cur.glow ? 0 : k); u.uGlow.value.set(cur.glow || '#ffb765').lerp(C('#9cc0ff'), cur.glow ? 0 : k); gone = true; busy = 3; }   // 半減期が短いほど速く消える
     else if (x === 'decay') { decTo = min(.50, max(.13, .56 - cur.logHalf * .024)); busy = 2; }          // 半減期が短いほど大きく欠ける
@@ -161,6 +161,7 @@ window.buildGenso = (K, bell, BY, still = false) => {
     if (cutT < cutD) { cutT += dt * cs; const k = min(1, cutT / cutD), f = 1 - k * k * (3 - 2 * k); if (rw) { if (rw.melt) u.uMelt.value = rw.melt * f + 1e-3; if (rw.brk) sh.play(rw.brk * f); if (rw.chip) hu.q.value = rw.chip * f; if (rw.R) { du.uR.value = rw.R * f; du.uS.value = .6; } sq = rw.sq * f; drop = rw.drop * f; if (k >= 1) rewound(); } u.uCut.value = k >= 1 ? 9 : BY - .1 + (TOP - BY + .2) * k; } else u.uCut.value = 9;
     if (meltIn > 0 && (meltIn -= dt) <= 0) pour();
     if (brk) { if (sh.step(dt, lx, lv)) busy = max(busy, .1); hu.q.value += dt; }
+    if (boom > 0 && (boom -= dt) <= 0) { flash = 0; gone = true; goneK = 16; decTo = 1.1; hotTo = 3; hotC.setRGB(1, .9, .8); glowT.set('#fff1d8'); busy = 3; pu.mode.value = 0; onBoom?.(cur); }
     if (dropV >= 0 && hit > cur.tearAt && drop < DROP) { dropV += 9.81 * dt; drop = min(DROP, drop + dropV * dt); if (drop >= DROP) { sqTo = cur.flat; busy = 2; surge = 1.5; burst(4, cur.burn.c, 0); pa = .3; onThud?.(cur); } }
     bell.position.y = Y0 - drop; u.uFl.value = .035 + drop; pu.fl.value = -BY + .045 + drop;
     if (!rw && sq !== sqTo) { sq += (sqTo - sq) * (1 - Math.exp(-dt * (sqTo > 0 ? 9 : .9))); if (abs(sq - sqTo) < .002) sq = sqTo; } u.uSq.value = sq;
@@ -175,9 +176,10 @@ window.buildGenso = (K, bell, BY, still = false) => {
     let li = 0;                                                // 明かり: つくときはすぐ、消えるときはなだらかに
     if (flash) { lc.copy(lampC); li = (60 * Math.exp(-hit * 1.6) + 5) * (cur.pow || 1); } else if (cur?.feed) { lc.copy(feedC); li = (1.2 + 26 * Math.exp(-hit * (1.1 + 3 * cur.feed))) * min(1, cutT / cutD); } else if (gas) { lc.set(cur.glow); li = u.uI.value * 5.5; } else if (gone) { lc.copy(G); li = 9 * (cur.pow || 1) ** 2 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05) { lc.set('#ff7a3a'); li = hot * 7; }
     if (fu.k.value > .03) { const k = 17 * min(1.5, fu.k.value) * (.84 + .16 * sin(now * 19) * sin(now * 11.3)); if (k > li) { li = k; lc.copy(fu.col.value); } }
+    if (glare && glare.i > li) { li = glare.i; lc.copy(glare.c); lamp.distance = 9; } else lamp.distance = 5.5;       // 爆発の明かり
     const e1 = 1 - Math.exp(-dt * 9); lamp.color.lerp(lc, li > lampI ? 1 - Math.exp(-dt * 30) : e1); lampI = li > lampI ? li : lampI + (li - lampI) * e1; lamp.intensity = lampI;
     return busy > 0 || melt >= 0 && melt < 3; };
-  let onThud = null, onFire = null, prev = null;
+  let onThud = null, onFire = null, onBoom = null, prev = null, boom = 0, glare = null;
   extra.add(lamp); bell.add(extra);
-  return { enable, set, strike, update, lamp, wrap, brace, set onThud(f) { onThud = f; }, set onFire(f) { onFire = f; }, set onHit(f) { sh.onHit = f; }, chips, shards: sh, warm: b => { sh.G.visible = chips.visible = b; chG.instanceCount = b ? 1 : 0; fires.forEach(m => m.visible = b); pool.visible = b; for (const g of glass) g.visible = b; plasma.visible = pts.visible = b; }, hurry: s => { const r = cutD - cutT; if (r > s) cs = max(cs, r / max(.03, s)); }, get mass() { return !cur || gone || rw || melt >= 0 || dropV >= 0 || brk && cur.brk.whole ? 0 : cur.mass; }, get gone() { return gone; }, u };
+  return { enable, set, strike, update, lamp, wrap, brace, set onThud(f) { onThud = f; }, set onFire(f) { onFire = f; }, set onBoom(f) { onBoom = f; }, set onHit(f) { sh.onHit = f; }, set glare(g) { glare = g; }, chips, shards: sh, warm: b => { sh.G.visible = chips.visible = b; chG.instanceCount = b ? 1 : 0; fires.forEach(m => m.visible = b); pool.visible = b; for (const g of glass) g.visible = b; plasma.visible = pts.visible = b; }, hurry: s => { const r = cutD - cutT; if (r > s) cs = max(cs, r / max(.03, s)); }, get mass() { return !cur || gone || rw || melt >= 0 || dropV >= 0 || brk && cur.brk.whole ? 0 : cur.mass; }, get gone() { return gone; }, u };
 };
