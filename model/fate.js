@@ -3,6 +3,7 @@
 //   体積   この 3D モデルの鐘身・内面・竜頭から求めた 0.205 m3（青銅なら約1.8トン）
 //   吊り元 竜頭のいちばん細い所の断面 64 cm2。やわらかい金属の降伏の強さはブリネル硬さ（MPa）の 1/3 とみなす（Tabor の関係）
 //   揺れ   撞木 17 kg（体積 0.034 m3、比重 0.5 と仮定）が毎秒 1.55 m で当たる衝突と、吊り点まわりの振り子として解く
+//   砕け方 もろい元素は、割れた瞬間の速さ 強さ/(密度×音速) と、かけらの大きさ (粘り/(密度×音速))^(2/3)（Grady の式の形）から。見やすい倍率をかける
 //   崩壊熱 最長寿命同位体の半減期と、1回の崩壊で鐘に残るエネルギー（娘核種は含めない）から。温度は放射と自然対流のつり合い
 // 気体を固めたときの値: Ne・Ar・Kr は融点近くの単結晶の弾性定数（Brillouin 散乱）から平均、N2 は体積弾性率と縦波の速さから。ほかは推定。
 window.PHYS = { VOL: .205, NECK: 64e-4, AREA: 6.0, LOG: 17, V0: 1.55, D: 1.034, I0: .931, H: .843, E: .42 };   // D: 吊り点から撞座まで、I0: 質量1kgあたりの慣性モーメント、H: 吊り点から重心まで、E: はね返り
@@ -19,6 +20,8 @@ window.buildFate = E => {
   const ice = { 1: [.086, .29, '推定', -259], 2: [.191, .036, '推定', -272], 7: [1.03, 2.33, '実測値より', -210], 8: [1.36, 1.2, '推定', -219], 9: [1.7, 1.5, '推定', -220], 10: [1.444, 1.05, '実測値より', -249], 17: [2.03, 7, '推定', -102], 18: [1.623, 2.03, '実測値より', -189], 35: [4.05, 8, '推定', -7], 36: [2.83, 2.23, '実測値より', -157], 54: [3.41, 2.6, '推定', -112], 80: [14.19, 20, '推定', -39] };
   const molar = { 1: 2.016, 2: 4.003, 7: 28.01, 8: 32, 9: 38, 10: 20.18, 17: 70.9, 18: 39.95, 36: 83.8, 54: 131.3, 86: 222 };
 
+  // もろい元素の [引っぱりの強さ MPa, 破壊靱性 MPa√m]。測り方や純度で大きく変わるため、おおよその値と、似た元素からの推定
+  const tough = { 4: [370, 11], 5: [400, 2], 6: [30, 1], 14: [120, .9], 15: [5, .2], 16: [1.5, .15], 24: [280, 8], 25: [100, 3], 30: [110, 10], 32: [90, .65], 33: [20, .5], 34: [15, .3], 42: [500, 15], 44: [400, 12], 51: [11, 1], 52: [11, .4], 53: [2, .1], 74: [900, 8], 76: [400, 5], 77: [500, 20], 83: [10, .8] };
   // 番号: [そのまま撞くと, 起きること, 対策, 対策の説明]。{m} 重さ {t} 温度 {n} 強さの余裕
   const F = {
     1: ['scatter', '気体のままでは重さ{m}。撞木がすり抜け、散ってしまいます。', 'ice', '−259℃より冷たく凍らせます。それでも{m}と軽く、撞くと鐘のほうが大きく飛ばされます。'],
@@ -129,6 +132,11 @@ window.buildFate = E => {
     const bell = e.state === 'solid', base = { Z: e.Z, state: e.state, color: e.color, metal: e.metal, rough: e.rough, ratio: e.ratio, dec: e.dec, bright: e.bright, glow: e.glow, half: e.half, logHalf: e.logHalf, vanish: e.vanish, basis: e.basis, young: e.young, rho: e.rho };
     if (kind === 'hot') base.color = '#77706c';                                  // 熱い金属は、空気に触れてくすむ
     e.raw = { ...base, fx: kind, mass: bell ? kg : 0, show: mass(kg), swing: bell ? swingOf(kg) : 0, tint, amt, T, melts: T > (melt[e.Z] || 1e9), n, hot: kind === 'hot' || kind === 'melt' || kind === 'crit' ? glowOf(Math.max(T, kind === 'crit' ? 900 : 0)) : null, hotK: kind === 'crit' ? 1 : Math.min(1, Math.max(0, (T - 640) / 400)), say: fill(say, kg) };
+    const r = e.raw, rc = e.rho * 1e3 * e.ratio * CU * 1e3 / 1e6, lim = (x, a, b) => Math.min(b, Math.max(a, x));   // rc: 密度×音速（MPa・s/m）
+    if (tough[e.Z]) { const [S, Kc] = tough[e.Z], chip = kind === 'chip'; r.brk = { s: chip ? lim(.30 * (Kc / rc) ** (1 / 3), .08, .21) : lim(1.55 * (Kc / rc) ** (2 / 3), .09, .30), v: lim(.35 + .5 * Math.sqrt(S / rc), .55, 2.1), part: chip ? lim(1.96 / Math.sqrt(Kc), .40, .88) : 1 }; }
+    if (kind === 'tear') { r.tearAt = .10 + .62 * n; r.flat = 1.35 - .65 * n; }                       // 弱いほど早くちぎれ、落ちたときに大きくつぶれる
+    if (kind === 'creep') r.sag = lim(1.9 / n, .5, 1.5);
+    r.pow = kind === 'crit' ? .75 + .5 * lim((T - T0) / 1500, 0, 1) : T > 3000 ? .55 + .95 * lim((Math.log10(T) - 3.6) / 1.9, 0, 1) : 1;   // 自分の熱で壊れるときの激しさ
     if (!fix) { e.fixed = { ...e.raw, say: NONE }; continue; }
     const f = { ...base, fx: 'ring', cure: fix, shell: 0, frost: 0 }, comp = (E2, r2, k) => { f.young = e.young * (1 - k) + E2 * k; f.rho = +(e.rho * (1 - k) + r2 * k).toPrecision(3); };
     if (fix === 'ice') { const [r, y, b] = ice[e.Z]; Object.assign(f, { state: 'solid', rho: r, young: y, basis: b, dec: .10, bright: .6, frost: .5, ice: e.state === 'gas', rough: .35 }); }
