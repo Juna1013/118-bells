@@ -12,6 +12,15 @@ window.makeSound = () => {
   // 雑音の一打。len 秒、type/f0→f1 のフィルタ
   const hiss = (to, t, len, type, f0, f1, gain, Q = .7, pw = 5) => { const n = ac.sampleRate * len | 0, bf = ac.createBuffer(1, n, ac.sampleRate), q = bf.getChannelData(0); for (let i = 0; i < n; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / n) ** pw; const s = ac.createBufferSource(); s.buffer = bf; const lp = ac.createBiquadFilter(); lp.type = type; lp.Q.value = Q; lp.frequency.setValueAtTime(f0, t); if (f1 !== f0) lp.frequency.exponentialRampToValueAtTime(f1, t + len); const e = ac.createGain(); e.gain.value = gain; s.connect(lp).connect(e).connect(to); s.start(t); };
   const blip = (to, t, f0, f1, len, gain) => { const o = ac.createOscillator(), e = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(gain, t + .004); e.gain.exponentialRampToValueAtTime(1e-4, t + len); o.connect(e).connect(to); o.start(t); o.stop(t + len + .02); };
+  // 壊れる音など。crash 砕ける / chip 欠ける / thud 落ちる / creak 梁のきしみ / spark 火花 / boom 熱と光 / fizz 泡
+  const effect = (to, t, x) => {
+    if (x === 'crash' || x === 'chip') { const n = x === 'crash' ? 34 : 7; hiss(to, t + .01, x === 'crash' ? .5 : .12, 'highpass', 2600, 1500, x === 'crash' ? .9 : .5, .7, 3); for (let i = 0; i < n; i++) { const f = 1500 + Math.random() * 4800, at = t + .02 + Math.random() ** 1.6 * (n > 9 ? 1.1 : .6); blip(to, at, f, f * .96, .05 + Math.random() * .12, .07); } }
+    if (x === 'thud') { hiss(to, t, .45, 'lowpass', 240, 60, 3.2, .7, 3); blip(to, t, 92, 38, .38, .9); hiss(to, t + .1, 2.6, 'bandpass', 900, 420, .7, .6, 1.4); }
+    if (x === 'creak') for (let i = 0; i < 16; i++) { const f = 210 + 70 * Math.sin(i * .5) + Math.random() * 22; blip(to, t + .35 + i * .045 + Math.random() * .012, f, f * .82, .05, .16); }
+    if (x === 'spark') for (let i = 0; i < 22; i++) hiss(to, t + .02 + Math.random() ** 1.5 * .7, .012, 'highpass', 4200, 4200, .55, .7, 2);
+    if (x === 'boom') { hiss(to, t, 1.6, 'lowpass', 520, 70, 3.0, .7, 2.4); blip(to, t, 70, 28, .9, .8); }
+    if (x === 'fizz') hiss(to, t + .2, 2.4, 'highpass', 3800, 5200, .16, .7, 1.2);
+  };
   // m を省くと青銅の梵鐘。m = elementTone() の戻り値。hurry: 早送り中は前の音を早めに引く
   const strike = (v, m, hurry) => {                          // v: 0..1
     if (!on) return; init(); ac.resume?.(); const t = ac.currentTime + .005, g = .30 + .70 * v;
@@ -27,13 +36,14 @@ window.makeSound = () => {
     });
     if (!m || m.kind === 'bell') hiss(to, t, .16, 'lowpass', 420 + 900 * v, 420 + 900 * v, 1.3 * g * (m ? .8 : 1));
     if (m) {
-      if (m.kind === 'gas') { hiss(to, t, .09, 'bandpass', 1300, 900, 1.1 * g, 1.6, 6); hiss(to, t, .13, 'lowpass', 380, 260, 1.0 * g); }               // 硝子の器を叩いた「コツ」
+      if (m.kind === 'gas') { hiss(to, t, .9, 'bandpass', 420, 1300, .8 * g, .8, 2); hiss(to, t + .05, 1.3, 'highpass', 2400, 5200, .10 * g, .7, 1.6); }               // 撞木がすり抜け、気体が散る「フワッ」
       if (m.kind === 'liquid') { hiss(to, t, .22, 'lowpass', 900, 200, 1.5 * g); hiss(to, t + .25, 1.7, 'bandpass', 700, 380, .5 * g, .8, 1.6); for (let i = 0; i < 26; i++) { const f = 240 + Math.random() * 620; blip(to, t + .15 + Math.random() ** 1.3 * 2.1, f, f * (1.5 + Math.random()), .05 + Math.random() * .08, .10 * g); } }
       if (m.tick) { const n = Math.round(Math.max(5, 44 - m.tick * 2.2)); for (let i = 0; i < n; i++) hiss(to, t + .12 + Math.random() ** 1.4 * 2.6, .006, 'highpass', 2200, 2200, .5, .7, 2); }   // 計数管の「チリッ」。半減期が短いほど多い
+      if (m.fx) effect(out, t, m.fx);
       if (m.cut) { to.gain.setValueAtTime(1, t + m.cut * .3); to.gain.exponentialRampToValueAtTime(1e-4, t + m.cut); }
       const vo = { fade: (at, tau) => { if (vo.off) return; vo.off = true; to.gain.cancelScheduledValues(at); to.gain.setTargetAtTime(0, at, tau); for (const o of oscs) try { o.stop(at + tau * 7); } catch { } setTimeout(() => to.disconnect(), (tau * 8 + .3) * 1000); } };
       voices.push(vo);
     }
   };
-  return { strike, unlock: () => { init(); ac.resume?.(); }, hush: () => { if (ac) { voices.forEach(v => v.fade(ac.currentTime, .15)); voices = []; } }, set on(b) { on = b; if (out) out.gain.setTargetAtTime(b ? .9 : 0, ac.currentTime, .05); }, get on() { return on; } };
+  return { strike, fx: x => { if (on && ac) effect(out, ac.currentTime + .005, x); }, unlock: () => { init(); ac.resume?.(); }, hush: () => { if (ac) { voices.forEach(v => v.fade(ac.currentTime, .15)); voices = []; } }, set on(b) { on = b; if (out) out.gain.setTargetAtTime(b ? .9 : 0, ac.currentTime, .05); }, get on() { return on; } };
 };
