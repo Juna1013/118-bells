@@ -21,6 +21,7 @@ window.makeSound = () => {
     if (x === 'creak') for (let i = 0; i < 16; i++) { const f = 210 + 70 * Math.sin(i * .5) + Math.random() * 22; blip(to, t + .35 + i * .045 + Math.random() * .012, f, f * .82, .05, .16); }
     if (x === 'spark') for (let i = 0; i < 22; i++) hiss(to, t + .02 + Math.random() ** 1.5 * .7, .012, 'highpass', 4200, 4200, .55, .7, 2);
     if (x === 'boom') { hiss(to, t, 1.6, 'lowpass', 520, 70, 3.0 * pk, .7, 2.4); blip(to, t, 70, 28, .9, .8 * pk); }
+    if (x === 'clink') { const f = (900 + Math.random() * 1500) * pitch; blip(to, t, f, f * .985, .05 + .10 / pitch, .16 * pk); blip(to, t, f * 2.41, f * 2.38, .04, .08 * pk); hiss(to, t, .03, 'bandpass', 1900 * pitch, 900 * pitch, .55 * pk, .8, 2); }   // かけらが石の床に当たる
     if (x === 'fizz') hiss(to, t + .2, 2.4, 'highpass', 3800, 5200, .16, .7, 1.2);
   };
   // m を省くと青銅の梵鐘。m = elementTone() の戻り値。hurry: 早送り中は前の音を早めに引く
