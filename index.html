@@ -249,6 +249,7 @@ const frame = now => {
 };
 await step('除夜の支度が整いました', 100); R.shadowMap.needsUpdate = true; R.compile(scene, cam); requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }));
+{ const h = decodeURIComponent(location.hash.slice(1)), z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h === '元素' || h === 'genso') setGen(true); else if (z >= 1 && z <= 108) setGen(true, z); }   // #元素 / #79 / #Au / #金 で直接開く
 window.joya = { setGen, jump, ring1, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, ex, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, pick, setSolo, setNames, pickPart, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
