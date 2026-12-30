@@ -35,11 +35,27 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 #d h2{margin:0;font:800 24px/1.3 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#d h2 span{font:500 14px "Zen Kaku Gothic New",sans-serif;margin-left:8px}
 #d p{margin:6px 0 0;font-size:15px;line-height:1.7}#d button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:22px}
 [hidden]{display:none!important}
+#e{position:fixed;z-index:1;right:max(16px,3vw);top:max(18px,3vh);width:min(330px,calc(100vw - 110px));background:#f3f1ec;color:#14172b;padding:14px 18px 12px;border-radius:4px}
+#e .h{display:grid;grid-template-columns:76px 1fr;gap:0 14px;align-items:center}
+#e .y{grid-row:1/3;height:76px;border-radius:3px;display:grid;place-content:center;text-align:center;font:700 34px/1 "Zen Kaku Gothic New",sans-serif}
+#e h2{margin:0;font:800 24px/1.3 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#e h2.s{font-size:19px}
+#e .h p{margin:0;font-size:14px;line-height:1.45}#e>p{margin:10px 0 0;font-size:15px;line-height:1.65}
+#e .o{font-weight:700;font-size:14px}#e .o span{font-weight:500}
+#e .b{display:flex;gap:4px;margin:10px -8px 0}#e .b button{flex:1;min-height:44px;font-weight:700;font-size:15px;border-radius:4px;white-space:nowrap}#e .b button:hover{background:#14172b14}#e button:focus-visible,#t button:focus-visible{outline-color:#c3281f;outline-offset:-3px}
+.g{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px}.g>span{font-size:14px;padding:0 6px 0 13px;min-width:86px;text-shadow:0 1px 8px #0b0e1f,0 0 2px #0b0e1f}
+#w{font-size:14px;margin:0;padding:0 13px 4px;flex:0 1 420px;margin-right:100px;text-shadow:0 1px 8px #0b0e1f,0 0 2px #0b0e1f}#w b{color:#ffd27a}
+.names #e{display:none}.gen #m{text-wrap:balance;max-width:calc(100vw - 2*(min(330px,100vw - 110px) + 5vw))}
+#t{border:0;padding:20px 22px 18px;border-radius:4px;background:#f3f1ec;color:#14172b;width:min(1120px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px)}#t::backdrop{background:#0b0e1fb0}
+#t header{display:flex;align-items:center;gap:16px;margin-bottom:10px}#t h2{margin:0;flex:1;font:800 24px/1.3 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#t header button{width:44px;height:44px;font-size:22px}
+#tg{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}#tg button{aspect-ratio:1/1.06;border-radius:3px;font:700 clamp(14px,1.6vw,19px)/1.1 "Zen Kaku Gothic New",sans-serif;display:grid;place-content:center;text-align:center;position:relative}
+#tg small{display:block;font-size:12px;font-weight:500}#tg .gas{background:none!important;box-shadow:inset 0 0 0 2px var(--c)}#tg .liquid{border-radius:3px 3px 50% 50%}#tg .ra::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#c3281f}#tg [aria-current=true]{outline:3px solid #c3281f;outline-offset:1px}#tg button:hover{filter:brightness(1.12)}
+#t p{margin:12px 0 0;font-size:14px}
+@media(max-width:760px){#tg{grid-template-columns:repeat(6,1fr)}#tg button{grid-area:auto!important;aspect-ratio:1/.9;font-size:18px}}
 #m{position:fixed;left:50%;top:15vh;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 120px);text-align:center;font:800 clamp(22px,3.6vw,38px)/1.5 "Shippori Mincho B1","Hiragino Mincho ProN",serif;text-shadow:0 2px 20px #0b0e1f,0 0 4px #0b0e1f;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #m.on{opacity:1}
 #l{position:fixed;inset:0;background:#0b0e1f;display:grid;place-content:center;text-align:center;transition:opacity 1.1s;z-index:5}
 #l p{margin:0 0 14px;font:500 18px "Shippori Mincho B1","Hiragino Mincho ProN",serif}#l i{display:block;width:220px;height:3px;background:#2a2f4c}#l i::before{content:"";display:block;height:100%;width:var(--w,4%);background:#c3281f;transition:width .3s}
-@media(max-width:640px){nav{flex-direction:column-reverse;align-items:center;gap:8px;padding-bottom:10px}.v{justify-content:center}.v{gap:2px 0}.v button{padding:0 7px;font-size:14px}.names h1{display:none}#s{width:124px;height:124px}#s b{inset:18px;font-size:23px}#p button{font-size:14px;padding:0 7px}}
+@media(max-width:640px){nav{flex-direction:column-reverse;align-items:center;gap:8px;padding-bottom:10px}.v{justify-content:center}.v{gap:2px 0}.v button{padding:0 7px;font-size:14px}.names h1{display:none}.gen .v [data-v],.gen .v hr{display:none}.gen h1{font-size:27px;left:12px;top:14px}#e{left:58px;right:10px;top:10px;width:auto;padding:10px 12px 4px}#e .h{grid-template-columns:54px 1fr;gap:0 10px}#e .y{height:54px;font-size:25px}#e h2{font-size:20px}#e>p{margin-top:6px;font-size:14px;line-height:1.5}#e .b{margin-top:2px}.gen nav{gap:2px}.g{justify-content:center}.g>span{min-width:0;padding:0 4px}#w{text-align:center;font-size:12px;line-height:1.45;padding:0 8px;margin:0;flex-basis:100%}#s{width:124px;height:124px}#s b{inset:18px;font-size:23px}.gen #s{width:104px;height:104px}.gen #s b{inset:15px;font-size:20px}.gen #m{top:32vh;max-width:calc(100vw - 40px)}#p button{font-size:14px;padding:0 7px}}
 @media(max-height:560px){#s{width:112px;height:112px}#s b{inset:16px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -49,6 +65,8 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 <h1>除夜の鐘</h1>
 <div id="p" hidden><svg aria-hidden="true"></svg></div>
 <aside id="d" hidden><h2></h2><p></p><button id="dx" aria-label="解説を閉じる">×</button></aside>
+<aside id="e" aria-label="いまの鐘の元素" hidden><div class="h"><div class="y"></div><h2></h2><p></p></div><p class="o"></p><p class="n"></p><div class="b"><button id="ep" aria-label="前の元素">前へ</button><button id="et">元素を選ぶ</button><button id="en" aria-label="次の元素">次へ</button></div></aside>
+<dialog id="t" aria-labelledby="th"><header><h2 id="th">撞く元素を選ぶ</h2><button id="tx" aria-label="閉じる">×</button></header><div id="tg"></div><p>塗りの色は、鐘にしたときの色。枠だけのものは気体（枠は光の色）、下が丸いものは液体、赤い点は放射性元素。</p></dialog>
 <p id="m" role="status"></p>
 <nav>
   <div class="v" id="v"></div>
@@ -61,6 +79,8 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 <script src="model/bell.js"></script>
 <script src="model/shoro.js"></script>
 <script src="model/garden.js"></script>
+<script src="model/elements.js"></script>
+<script src="model/genso.js"></script>
 <script src="sound.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -125,11 +145,13 @@ let q = 0, vq = 0, hold = false, want = 0, pull = 0, armed = false, count = 0, h
 const snd = makeSound(), KN = '〇一二三四五六七八九', kan = n => n < 10 ? KN[n] : n < 100 ? (n >= 20 ? KN[n / 10 | 0] : '') + '十' + (n % 10 ? KN[n % 10] : '') : '百' + (n % 100 ? kan(n % 100) : '');
 const ring = $('s').querySelector('svg'); ring.innerHTML = Array.from({ length: 108 }, (_, i) => { const a = i / 108 * 2 * PI - PI / 2; return `<line x1="${(cos(a) * 61).toFixed(2)}" y1="${(sin(a) * 61).toFixed(2)}" x2="${(cos(a) * 71).toFixed(2)}" y2="${(sin(a) * 71).toFixed(2)}" stroke="#f3f1ec" stroke-width="2.1" opacity=".34"/>`; }).join('');
 let mt; const say = (t, ms = 6000) => { const m = $('m'); m.textContent = t; m.classList.add('on'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('on'), ms); };
-const show = () => { [...ring.children].forEach((l, i) => { l.setAttribute('stroke', i < count ? '#ff5a45' : '#f3f1ec'); l.setAttribute('opacity', i < count ? 1 : .34); }); $('n').textContent = count ? kan(count) : '撞く'; $('k').textContent = count >= 108 ? '初めに戻る' : count ? '打目' : '長押しで引く'; };
-const struck = v => { hitT = clock; hitV = clamp(v / 1.9); snd.strike(hitV); count++; show(); if (count === 1) say('第一打'); if (count === 107) say('ここまでが旧年。最後の一打は新年に', 9000); if (count === 108) { say('百八打。あけましておめでとうございます', 16000); setAuto(false); } };
-const press = () => { snd.unlock(); if (count >= 108) { count = 0; show(); return; } if (hold) return; if (solo) setSolo(false); if (cur === '鐘の中') pick('梵鐘'); hold = true; pull = 0; $('s').classList.add('on'); };
-const release = () => { if (!hold) return; want = max(pull, .40); hold = false; $('s').classList.remove('on'); };
+const EL = window.ELEMENTS; let gen = false, Z = 1, done = false, ex = false, pace = 0, qk = null, queue = 0, genso = null, downAt = 0, dawn = 0, dawnTo = 0, wide = false;   // 元素モード
+const show = () => { [...ring.children].forEach((l, i) => { l.setAttribute('stroke', i < count ? '#ff5a45' : '#f3f1ec'); l.setAttribute('opacity', i < count ? 1 : .34); }); const c = gen && !done ? 0 : count; $('n').textContent = c ? kan(c) : '撞く'; $('k').textContent = c >= 108 ? '初めに戻る' : c ? '打目' : gen ? EL[Z].name : '長押しで引く'; $('k').style.fontSize = gen && !c && EL[Z].name.length > 6 ? '10px' : ''; };
+const struck = v => { if (gen) return struckG(v); hitT = clock; hitV = clamp(v / 1.9); snd.strike(hitV); count++; show(); if (count === 1) say('第一打'); if (count === 107) say('ここまでが旧年。最後の一打は新年に', 9000); if (count === 108) { say('百八打。あけましておめでとうございます', 16000); setAuto(false); } };
+const press = () => { snd.unlock(); if (gen) { if (qk) { queue = min(queue + 1, 5); return; } if (done) { if (Z === 108) { goZ(1); return; } goZ(Z + 1); } } else if (count >= 108) { count = 0; show(); return; } if (hold) return; if (solo) setSolo(false); if (cur === '鐘の中') pick('梵鐘'); hold = true; downAt = performance.now(); pull = 0; $('s').classList.add('on'); };
+const release = () => { if (!hold) return; if (gen && performance.now() - downAt < 260) { hold = false; $('s').classList.remove('on'); quick(.5); return; } want = max(pull, .40); hold = false; $('s').classList.remove('on'); };
 const physics = dt => {
+  if (qk) { qk.t += dt; const k = qk.t / qk.T, top = max(qk.q0, min(.26, qk.T * .55)); if (k < .55) { const e = k / .55; q = lerp(qk.q0, top, e * e * (3 - 2 * e)); vq = .1; } else if (k < 1) { q = lerp(top, -GAP, ((k - .55) / .45) ** 2); vq = -.1; } else { q = -GAP; vq = .5; qk = null; struck(1.55); if (queue > 0 && Z < 108) { queue--; goZ(Z + 1, .15); quick(.26); } else queue = 0; } return; }
   if (hold || want) { pull = min(pull + dt * .52, .74); const tgt = hold ? pull : want; vq += ((tgt - q) * 60 - vq * 15) * dt; q += vq * dt; if (!hold && q > want - .04) { want = 0; armed = true; vq = min(vq, 0); } return; }
   let a = -W2 * sin(q / RL) * RL - vq * (armed ? .05 : 1.5); if (armed && q > -GAP) a -= 2.0; vq += a * dt; q += vq * dt;
   if (q < -GAP) { const v = -vq; q = -GAP; if (armed && v > .15) { armed = false; struck(v); } vq = v * .42; }
@@ -138,6 +160,33 @@ const pose = () => {
   const a = Math.asin(clamp(q / RL, -.95, .95)); log.position.set(q, RL * (1 - cos(a)), 0); for (const h of hang) h.rotation.z = a;
   const t = clock - hitT; bellPivot.rotation.z = t < 40 ? -hitV * .0085 * Math.exp(-t * .16) * sin(t * 3.4) : 0;
 };
+
+/* ── 元素の鐘 ── */
+const quick = T => { hold = false; want = 0; armed = false; if (solo) setSolo(false); if (cur === '鐘の中') pick('梵鐘'); qk = { t: 0, T, q0: q }; };
+const LUM = h => { const c = new T.Color(h); return c.r * .2126 + c.g * .7152 + c.b * .0722; };
+const ratio = r => r >= 10 ? r.toFixed(0) : r.toFixed(r < 1 ? 2 : 1);
+const card = () => { const e = EL[Z], y = $('e').querySelector('.y'), [h, k] = $('e').querySelectorAll('h2,.h p'); y.textContent = e.sym; const gas = e.state === 'gas'; y.style.background = gas ? '#14172b' : e.color; y.style.color = gas ? e.glow : LUM(e.color) > .22 ? '#14172b' : '#f3f1ec'; h.textContent = e.name; h.className = e.name.length > 7 ? 's' : ''; k.textContent = `${Z}番・${e.kind}` + (e.half ? '・放射性' : '');
+  $('e').querySelector('.o').innerHTML = (e.state === 'solid' ? (Z === 29 ? `音の高さの基準 <span>` : `音の高さ 銅の${ratio(e.ratio)}倍 <span>`) + `${e.calc ? '（計算値）' : '（仮の値）'}</span>` : '鐘の音は鳴らない') + (e.half ? `<br>いちばん長い半減期 ${e.half}` : ''); $('e').querySelector('.n').textContent = e.note; $('e').querySelector('.n').hidden = !e.note; };
+const notice = () => { $('w').innerHTML = ex ? '<b>音の差を、実際の比より誇張しています。</b>余韻の長さは仮の値です。' : '音の高さは √(ヤング率÷密度) に比例。全体を約1オクターブ上げています。余韻の長さは仮の値です。'; };
+const goZ = (z, d = .7) => { Z = clamp(z, 1, 108); done = false; count = Z - 1; dawnTo = 0; genso.set(EL[Z], still ? .05 : d); $('m').classList.remove('on'); card(); show(); if (wide) { wide = false; if (cur === '梵鐘') pick('梵鐘'); } };
+const struckG = v => { const e = EL[Z]; hitT = clock; hitV = clamp(v / 1.9) * (e.state === 'solid' ? 1 : .35); done = true; count = Z; snd.strike(clamp(v / 1.9), elementTone(e, ex), pace && pace < 2 || queue > 0); genso.strike(hitV); show(); if (e.state === 'liquid' && cur === '梵鐘' && !(pace && pace < 3)) { wide = true; innerWidth / innerHeight < .8 ? go([1.42, 1.75, 3.45], [.12, 1.05, 0], .12) : go([1.9, 1.75, 4.3], [.16, .98, 0], .12); } if (Z === 108) { setPace(0); queue = 0; setTimeout(() => { if (!gen || Z !== 108 || !done) return; dawnTo = 1; say('百八打。鐘は消え、年が明けました', 16000); if (cur !== '全景') pick('全景'); }, 2600); } };
+const jump = z => { setPace(0); queue = 0; qk = null; goZ(z); };
+const ring1 = z => { snd.unlock(); jump(z); quick(.75); };   // 選んですぐ撞く
+const setPace = p => { pace = p; nextAuto = clock; $('gp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && p > 0)); if (p) { snd.unlock(); if (Z === 108 && done) goZ(1); } };
+const runPace = () => { if (!pace || qk || hold || want || armed || clock < nextAuto) return; const T0 = min(.75, pace * .8); if (done) goZ(Z + 1, min(.6, pace * .4)); quick(T0); nextAuto = clock + pace; };
+const setGen = (b, z = 1) => {
+  const first = b && !genso; if (first) genso = buildGenso(K, bell, BY); if (auto) setAuto(false); if (naming) setNames(false); setPace(0); snd.hush(); gen = b; queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; if (!b) dawn = 1e-4;
+  document.body.classList.toggle('gen', b); $('gen').setAttribute('aria-pressed', b); for (const i of ['e', 'gc', 'gp', 'w', 'gx']) $(i).hidden = !b; $('auto').hidden = b; $('names').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
+  size(); genso.enable(b); if (b) { if (solo) setSolo(false); goZ(z); pick('梵鐘'); notice(); if (first) R.compile(scene, cam); } else { count = 0; show(); } R.shadowMap.needsUpdate = true;
+};
+{ // 周期表
+  const cell = z => { if (z === 1) return [1, 1]; if (z === 2) return [1, 18]; for (const [r, a, n] of [[2, 3, 8], [3, 11, 8]]) if (z < a + n) return [r, z - a < 2 ? z - a + 1 : z - a + 11]; if (z < 37) return [4, z - 18]; if (z < 55) return [5, z - 36]; if (z < 57) return [6, z - 54]; if (z < 72) return [9, z - 54]; if (z < 87) return [6, z - 68]; if (z < 89) return [7, z - 86]; if (z < 104) return [10, z - 86]; return [7, z - 100]; };
+  $('tg').innerHTML = EL.slice(1).map(e => { const [r, c] = cell(e.Z), gas = e.state === 'gas'; return `<button data-z="${e.Z}" class="${e.state}${e.half ? ' ra' : ''}" style="grid-area:${r}/${c};background:${e.color};--c:${e.glow || e.color};color:${gas || LUM(e.color) > .22 ? '#14172b' : '#f3f1ec'}" aria-label="${e.Z}番 ${e.name}" title="${e.name}"><small>${e.Z}</small>${e.sym}</button>`; }).join('');
+  $('tg').onclick = e => { const b = e.target.closest('button'); if (b) { $('t').close(); jump(+b.dataset.z); } }; $('tx').onclick = () => $('t').close(); $('t').onclick = e => { if (e.target === $('t')) $('t').close(); };
+  $('et').onclick = () => { setPace(0); $('tg').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.z === Z)); $('t').showModal(); $('tg').querySelector('[aria-current=true]').focus(); }; $('ep').onclick = () => jump(Z > 1 ? Z - 1 : 108); $('en').onclick = () => jump(Z < 108 ? Z + 1 : 1);
+}
+const night = { moon: moon.color.clone(), fog: scene.fog.color.clone(), hemi: hemi.color.clone(), gnd: hemi.groundColor.clone() }, morn = { moon: new T.Color(0xffc796), fog: new T.Color(0x8a6a66), hemi: new T.Color(0xa9b8e0), gnd: new T.Color(0x8a7268) };
+const daybreak = dt => { if (dawn === dawnTo) return; const d = dawnTo - dawn; dawn = abs(d) < .002 ? dawnTo : dawn + Math.sign(d) * min(abs(d), dt * (d > 0 ? .22 : 1.6)); const e = smooth(0, 1, dawn); garden.userData.sky.material.uniforms.dawn.value = e; moon.color.lerpColors(night.moon, morn.moon, e); moon.intensity = lerp(1.15, 2.3, e); scene.fog.color.lerpColors(night.fog, morn.fog, e); hemi.color.lerpColors(night.hemi, morn.hemi, e); hemi.groundColor.lerpColors(night.gnd, morn.gnd, e); hemi.intensity = lerp(.5, 1.5, e); };
 
 /* ── 各部の名称 ── */
 const S = bell.userData.surf, A = [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4], B4 = [0, PI / 2, PI, 3 * PI / 2], B2 = [PI / 2, 3 * PI / 2], E = Array.from({ length: 16 }, (_, i) => i * PI / 8);
@@ -173,24 +222,24 @@ const labels = () => {
 };
 
 /* ── 操作 ── */
-const vb = $('v'); vb.innerHTML = Object.keys(views).map((k, i) => `<button id="view${i}" data-v="${k}">${k}</button>`).join('') + '<hr>' + [['names', '各部の名称'], ['solo', '鐘だけ見る'], ['auto', '続けて撞く'], ['mute', '音を消す']].map(([i, t]) => `<button id="${i}" aria-pressed="false">${t}</button>`).join('');
-const mark = () => vb.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
+const vb = $('v'); vb.innerHTML = Object.keys(views).map((k, i) => `<button id="view${i}" data-v="${k}">${k}</button>`).join('') + '<hr><div class="g" id="gc" hidden><span>聞き比べ</span>' + [82, 79, 29, 13, 4].map(z => `<button data-r="${z}">${EL[z].name}</button>`).join('') + '</div><div class="g" id="gp" hidden><span>続けて撞く</span>' + [[3, '3秒ごと'], [1, '1秒ごと'], [.25, '早送り']].map(([p, t]) => `<button data-p="${p}" aria-pressed="false">${t}</button>`).join('') + '</div><p id="w" hidden></p>' + [['gen', '元素で撞く'], ['names', '各部の名称'], ['solo', '鐘だけ見る'], ['auto', '続けて撞く'], ['mute', '音を消す'], ['gx', '音の差を誇張']].map(([i, t]) => `<button id="${i}" aria-pressed="false">${t}</button>`).join('');
+$('gx').hidden = true; const mark = () => vb.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
 const pick = (k, now) => { cur = k; const [p, t, f] = views[k]; if (solo && ['全景', '軒下', '屋根'].includes(k)) setSolo(false); go(p, t, f, now); mark(); };
 const setSolo = b => { solo = b; $('solo').setAttribute('aria-pressed', b); shoro.visible = !b; garden.children.forEach(o => { if (!o.isLight) o.visible = !b; }); snow.visible = !b; R.shadowMap.needsUpdate = true; if (b && !['梵鐘', '竜頭', '撞座', '銘文', '鐘の中'].includes(cur)) pick('梵鐘'); };
 const setNames = b => { naming = b; $('names').setAttribute('aria-pressed', b); box.hidden = !b; document.body.classList.toggle('names', b); if (!b) pickPart(-1); else { els.forEach(e => e.w = 0); pick('梵鐘'); } };
 const setAuto = b => { auto = b; $('auto').setAttribute('aria-pressed', b); nextAuto = 0; if (b) { snd.unlock(); if (count >= 108) { count = 0; show(); } if (solo) setSolo(false); } };
-vb.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) { if (part >= 0) pickPart(-1); pick(b.dataset.v); } else if (b.id === 'names') setNames(!naming); else if (b.id === 'solo') setSolo(!solo); else if (b.id === 'auto') setAuto(!auto); else { snd.on = !snd.on; b.setAttribute('aria-pressed', !snd.on); } };
+vb.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) ring1(+b.dataset.r); else if (b.dataset.p) setPace(+b.dataset.p === pace ? 0 : +b.dataset.p); else if (b.id === 'gx') { ex = !ex; b.setAttribute('aria-pressed', ex); notice(); } else if (b.id === 'gen') { if (genso) setGen(!gen); else { say('元素の鐘を支度しています'); setTimeout(() => setGen(true), 80); } } else if (b.dataset.v) { if (part >= 0) pickPart(-1); pick(b.dataset.v); } else if (b.id === 'names') setNames(!naming); else if (b.id === 'solo') setSolo(!solo); else if (b.id === 'auto') setAuto(!auto); else { snd.on = !snd.on; b.setAttribute('aria-pressed', !snd.on); } };
 const sb = $('s'); sb.onpointerdown = e => { if (e.button) return; sb.setPointerCapture(e.pointerId); press(); }; sb.onpointerup = sb.onpointercancel = release; sb.oncontextmenu = e => e.preventDefault();
-addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (document.activeElement === sb || document.activeElement === document.body)) { e.preventDefault(); press(); } if (e.key === 'Escape') pickPart(-1); }); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); }); addEventListener('blur', release);
+addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (document.activeElement === sb || document.activeElement === document.body)) { e.preventDefault(); press(); } if (e.key === 'Escape') pickPart(-1); if (gen && !$('t').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $(e.key === 'ArrowLeft' ? 'ep' : 'en').click(); }); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); }); addEventListener('blur', release);
 
-const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; w < 640 ? cam.setViewOffset(w, h, 0, h * .10, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix(); snowU.h.value = h * dpr; };
+const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; cam.zoom = gen && w / h < .8 ? .80 : 1; w < 640 ? cam.setViewOffset(w, h, 0, h * (gen ? .125 : .10), w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix(); snowU.h.value = h * dpr; };
 addEventListener('resize', () => { size(); els.forEach(e => e.w = 0); }); size(); pick('全景', true); show();
 
 let last = performance.now(), slow = 0, frames = 0;
 const frame = now => {
   requestAnimationFrame(frame); if (document.hidden) { last = now; return; } const raw = (now - last) / 1000, dt = min(raw, .05); last = now; clock += dt;
   if (auto && !hold && !want && !armed && clock > nextAuto && abs(vq) < .3) { press(); setTimeout(release, 1050); nextAuto = clock + 9; }
-  for (let i = 0; i < 6; i++) physics(dt / 6); pose();
+  if (gen) runPace(); for (let i = 0; i < 6; i++) physics(dt / 6); pose(); daybreak(dt); if (gen && genso.update(dt, clock, innerHeight * dpr)) R.shadowMap.needsUpdate = true;
   if (fly) { fly.u = min(1, fly.u + dt / 1.5); const e = fly.u * fly.u * (3 - 2 * fly.u); ctl.target.lerpVectors(fly.t0, fly.b, e); const o0 = fly.p0.clone().sub(fly.t0), o1 = fly.a.clone().sub(fly.b), s0 = new T.Spherical().setFromVector3(o0), s1 = new T.Spherical().setFromVector3(o1); let dth = s1.theta - s0.theta; dth = Math.atan2(sin(dth), cos(dth)); cam.position.setFromSpherical(new T.Spherical(lerp(s0.radius, s1.radius, e), lerp(s0.phi, s1.phi, e), s0.theta + dth * e)).add(ctl.target); if (fly.u >= 1) fly = null; }
   inl.intensity = lerp(inl.intensity, cur === '鐘の中' ? 1.5 : 0, .06); ctl.update(dt); const fl = inHouse(cam.position) ? .06 : -.74; if (cur !== '鐘の中' && !solo && cam.position.y < fl) cam.position.y = fl;
   if (!still) lan.forEach((l, i) => l.intensity = l.userData.b * (solo ? .0 : 1) * (.93 + .07 * sin(clock * (5 + i) + i * 2) * sin(clock * 3.1 + i)));
@@ -200,7 +249,7 @@ const frame = now => {
 };
 await step('除夜の支度が整いました', 100); R.shadowMap.needsUpdate = true; R.compile(scene, cam); requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }));
-window.joya = { T, scene, bell, shoro, garden, cam, ctl, pick, setSolo, setNames, pickPart, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
+window.joya = { setGen, jump, ring1, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, ex, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, pick, setSolo, setNames, pickPart, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
 </body>
