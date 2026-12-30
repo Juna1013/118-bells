@@ -22,6 +22,8 @@ window.makeSound = () => {
     if (x === 'spark') for (let i = 0; i < 22; i++) hiss(to, t + .02 + Math.random() ** 1.5 * .7, .012, 'highpass', 4200, 4200, .55, .7, 2);
     if (x === 'boom') { hiss(to, t, 1.6, 'lowpass', 520, 70, 3.0 * pk, .7, 2.4); blip(to, t, 70, 28, .9, .8 * pk); }
     if (x === 'clink') { const f = (900 + Math.random() * 1500) * pitch; blip(to, t, f, f * .985, .05 + .10 / pitch, .16 * pk); blip(to, t, f * 2.41, f * 2.38, .04, .08 * pk); hiss(to, t, .03, 'bandpass', 1900 * pitch, 900 * pitch, .55 * pk, .8, 2); }   // かけらが石の床に当たる
+    if (x === 'field') { for (const [f, d] of [[110, 0], [164.8, .06], [329.6, .14], [659.3, .24]]) blip(to, t + d, f * .5, f, .5 + .9 * pk, .11); hiss(to, t, .5 + .9 * pk, 'bandpass', 300, 3600, .22, 3, 1.2); }                  // バリアが立ち上がる
+    if (x === 'blast') { hiss(to, t, 3.4, 'lowpass', 340, 42, 4.6 * pk, .8, 2.0); blip(to, t, 58, 20, 1.6, 1.1 * pk); hiss(to, t + .12, 3.2, 'lowpass', 150, 90, 2.6 * pk, .7, 1.2); for (const f of [523, 784, 1318]) blip(to, t + .13, f, f * .994, 1.5, .05 * pk); }   // バリア越しの、こもった爆発と壁の響き
     if (x === 'fizz') hiss(to, t + .2, 2.4, 'highpass', 3800, 5200, .16, .7, 1.2);
   };
   // m を省くと青銅の梵鐘。m = elementTone() の戻り値。hurry: 早送り中は前の音を早めに引く
