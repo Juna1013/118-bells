@@ -79,6 +79,7 @@ gauge(.4, 1100);
 <script src="model/garden.js"></script>
 <script src="model/elements.js"></script>
 <script src="model/fate.js"></script>
+<script src="model/shards.js"></script>
 <script src="model/genso.js"></script>
 <script src="sound.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -172,13 +173,13 @@ const card = () => { const e = EL[Z], y = $('e').querySelector('.y'), [h, k] = $
   const f = spec(), deg = f.swing; $('e').querySelector('.o').innerHTML = (f.state === 'solid' ? (f.ratio === 1 && Z === 29 ? `音の高さの基準 <span>` : `音の高さ 銅の${ratio(f.ratio)}倍 <span>`) + `（${f.basis}）</span>` : '鐘の音は鳴らない') + `<br>重さ ${f.show}` + (deg ? `・揺れ ${deg < 10 ? deg.toFixed(1) : deg.toFixed(0)}度` : '') + (f.young ? `<br><span class="x">ヤング率 ${+f.young.toPrecision(3)} GPa・密度 ${f.rho} g/cm³</span>` : '') + (e.half ? `<br><span>いちばん長い半減期 ${e.half}</span>` : '');
   $('e').querySelector('.n').textContent = f.say; $('f0').setAttribute('aria-pressed', !fixed); $('f1').setAttribute('aria-pressed', fixed); };
 const goZ = (z, d = .85) => { Z = clamp(z, 1, MAX); done = false; count = Z - 1; dawnTo = Z > 108 ? 1 : 0; genso.set(spec(), still ? .05 : d); calm = 3.4; $('m').classList.remove('on'); card(); show(); };
-const struckG = v => { hitT = clock; calm = 0; done = true; count = Z; snd.strike(clamp(v / 1.9), elementTone(spec()), pace && pace < 2 || queue > 0); genso.strike(v / V0); show(); if (Z === 108) { if (pace > 0 || queue > 0) dawnTo = 1; else setTimeout(() => { if (gen && Z === 108 && done) dawnTo = 1; }, 2600); } if (Z === MAX) { queue = 0; setPace(0); setTimeout(() => { if (gen && Z === MAX && done) say('百十八打\n周期表の端まで撞き終えました', 16000); }, 1600); } };   // 108 番で夜が明け、文は 118 番でだけ出す
+const struckG = v => { hitT = clock; calm = 0; done = true; count = Z; snd.strike(clamp(v / 1.9), elementTone(spec()), pace && pace < 2 || queue > 0); genso.strike(v / V0, pace && pace < 2 || queue > 0); show(); if (Z === 108) { if (pace > 0 || queue > 0) dawnTo = 1; else setTimeout(() => { if (gen && Z === 108 && done) dawnTo = 1; }, 2600); } if (Z === MAX) { queue = 0; setPace(0); setTimeout(() => { if (gen && Z === MAX && done) say('百十八打\n周期表の端まで撞き終えました', 16000); }, 1600); } };   // 108 番で夜が明け、文は 118 番でだけ出す
 const jump = z => { setPace(0); queue = 0; qk = null; goZ(z); };
 const setFix = b => { if (b === fixed) return; fixed = b; jump(Z); };   // そのまま / 対策あり
 const setPace = p => { pace = p; nextAuto = clock; $('gp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && p > 0)); if (p) { snd.unlock(); if (Z === MAX && done) goZ(1); } };
 const runPace = () => { if (!pace || qk || hold || want || armed) return; if (done && pace > 2 && clock > nextAuto - .7) goZ(Z + 1, 1.25); if (clock < nextAuto) return; const T0 = min(.75, pace * .8); if (done) goZ(Z + 1, min(.6, pace * .4)); quick(T0); nextAuto = clock + pace; };
 const setGen = (b, z = 1) => {
-  const first = b && !genso; if (first) { genso = buildGenso(K, bell, BY); log.add(genso.wrap); scene.add(genso.brace); genso.onThud = e => snd.fx('thud', { k: clamp(.55 + e.mass / 500) }); genso.onFire = k => snd.fx('fire', { k }); } if (auto) setAuto(false); setPace(0); snd.hush(); gen = b; ringN(b ? MAX : 108); queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; calm = 0; if (!b) dawn = 1e-4;
+  const first = b && !genso; if (first) { genso = buildGenso(K, bell, BY, still); log.add(genso.wrap); scene.add(genso.brace); genso.onThud = e => snd.fx('thud', { k: clamp(.55 + e.mass / 500) }); genso.onFire = k => snd.fx('fire', { k }); let clink = 0; genso.onHit = (m, v) => { if (clock - clink < .022) return; clink = clock; snd.fx('clink', { k: clamp(v / 4) * clamp(.25 + m / 12), pitch: clamp(elementTone(spec()).fp.pitch * (2.2 / (1 + m * .6) + .5), .4, 2.6) }); }; scene.add(genso.chips); } if (auto) setAuto(false); setPace(0); snd.hush(); gen = b; ringN(b ? MAX : 108); queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; calm = 0; if (!b) dawn = 1e-4;
   document.body.classList.toggle('gen', b); $('gen').textContent = b ? '青銅で撞く' : '元素で撞く'; for (const i of ['e', 'gp']) $(i).hidden = !b; $('auto').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
   size(); genso.enable(b); if (b) { goZ(z); if (first) R.compile(scene, cam); } else { count = 0; show(); } R.shadowMap.needsUpdate = true;
 };
@@ -209,7 +210,7 @@ let last = performance.now(), slow = 0, frames = 0;
 const frame = now => {
   requestAnimationFrame(frame); if (document.hidden) { last = now; return; } const raw = (now - last) / 1000, dt = min(raw, .05); last = now; clock += dt;
   if (auto && !hold && !want && !armed && clock > nextAuto && abs(vq) < .3) { press(); setTimeout(release, 1050); nextAuto = clock + 9; }
-  if (gen) runPace(); for (let i = 0; i < 6; i++) physics(dt / 6); pose(); daybreak(dt); if (gen && genso.update(dt, clock, innerHeight * dpr)) R.shadowMap.needsUpdate = true;
+  if (gen) runPace(); for (let i = 0; i < 6; i++) physics(dt / 6); pose(); daybreak(dt); if (gen && genso.update(dt, clock, innerHeight * dpr, .655 + q, vq)) R.shadowMap.needsUpdate = true;
   if (fly) { fly.u = min(1, fly.u + dt / 1.5); const e = fly.u * fly.u * (3 - 2 * fly.u); ctl.target.lerpVectors(fly.t0, fly.b, e); const o0 = fly.p0.clone().sub(fly.t0), o1 = fly.a.clone().sub(fly.b), s0 = new T.Spherical().setFromVector3(o0), s1 = new T.Spherical().setFromVector3(o1); let dth = s1.theta - s0.theta; dth = Math.atan2(sin(dth), cos(dth)); cam.position.setFromSpherical(new T.Spherical(lerp(s0.radius, s1.radius, e), lerp(s0.phi, s1.phi, e), s0.theta + dth * e)).add(ctl.target); if (fly.u >= 1) fly = null; }
   ctl.update(dt); const fl = inHouse(cam.position) ? .06 : -.74; if (cam.position.y < fl) cam.position.y = fl;
   if (!still) lan.forEach((l, i) => l.intensity = l.userData.b * (.93 + .07 * sin(clock * (5 + i) + i * 2) * sin(clock * 3.1 + i)));
@@ -219,9 +220,10 @@ const frame = now => {
 };
 { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} const z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h !== '青銅' && h !== 'bronze') { await step('元素の鐘を支度しています'); setGen(true, z >= 1 && z <= MAX ? z : 1); } }   // はじめは元素の鐘。#79 / #Au / #金 でその元素、#青銅 / #bronze で青銅の鐘
 await step('灯りをともしています'); R.shadowMap.needsUpdate = true; R.setRenderTarget(comp.readBuffer); await Promise.race([R.compileAsync(scene, cam), new Promise(r => setTimeout(r, 4000))]); R.setRenderTarget(null);   // 描く先を合わせて先に準備し、開いた直後の引っかかりを防ぐ
+if (genso) { genso.warm(true); R.shadowMap.needsUpdate = true; comp.render(0); genso.warm(false); R.shadowMap.needsUpdate = true; await paint(); }
 last = performance.now(); requestAnimationFrame(frame); await paint(); await paint(); lt.textContent = '除夜の支度が整いました';
 { const a = gauge(1, 520, true); await Promise.race([a.finished, new Promise(r => setTimeout(r, 800))]); $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }
-window.joya = { setGen, jump, setFix, get fixed() { return fixed; }, spec, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, home, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, phi, om, clock, mass: mass() }; }, get dpr() { return dpr; } };
+window.joya = { setGen, jump, setFix, get fixed() { return fixed; }, spec, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, dawn, u: genso?.u }; }, get genso() { return genso; }, snd, T, scene, bell, shoro, garden, cam, ctl, home, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, phi, om, clock, mass: mass() }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
 </body>

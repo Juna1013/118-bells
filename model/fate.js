@@ -141,7 +141,7 @@ window.buildFate = E => {
     const r = e.raw, rc = e.rho * 1e3 * e.ratio * CU * 1e3 / 1e6, lim = (x, a, b) => Math.min(b, Math.max(a, x));   // rc: 密度×音速（MPa・s/m）
     if (tough[e.Z]) {
       const [S, Kc] = tough[e.Z], Zw = 21.4, Zp = 11.7 * rc, s0 = 351e-6 * Zw * 1e3 * P.V0 * Zp / (Zw + Zp), stress = (d, pw = 1) => s0 * pw * (.055 / (.055 + d)) ** 1.3 + 1.5 * pw + .1 * S, X = .14 * stress(0) / Kc;   // s0: 撞座の裏の曲げの力 MPa、X: 1 を超えると、ひびが壁を貫く
-      r.brk = { X, stress, size: (d, pw) => (2.5 * Kc / stress(d, pw)) ** 2, out: (d, pw) => stress(d, pw) / rc, vBreak: 2 * S * (rc + 13.5) / (rc * 13.5), bounce: S > 60 ? .30 : .12, face: face[e.Z], soft: S < 32, whole: kind === 'shatter', part: kind === 'chip' ? lim(1.96 / Math.sqrt(Kc), .40, .88) : 1 };
+      r.brk = { X, stress, size: (d, pw) => (2.5 * Kc / stress(d, pw)) ** 2, out: (d, pw) => stress(d, pw) / rc, vBreak: 2 * S * (rc + 13.5) / (rc * 13.5), bounce: S > 60 ? .30 : .12, face: face[e.Z], soft: S < 32, whole: kind === 'shatter' };
       r.brk.s = lim(r.brk.size(.35), .06, .30); r.brk.v = lim(r.brk.out(.05), .3, 2.1);
     }
     if (kind === 'tear') { r.tearAt = .10 + .62 * n; r.flat = 1.35 - .65 * n; }                       // 弱いほど早くちぎれ、落ちたときに大きくつぶれる
