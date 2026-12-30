@@ -61,6 +61,7 @@ window.buildGenso = (K, bell, BY) => {
       else if(mode<2.5){ float L=.35+.75*rr.y, f=fract(now/L+rr.x*7.); vec3 d=normalize(nr+(rr-.5)*1.3); p+=d*f*(.35+.5*rr.z); a=step(rr.z*.999,rate)*(1.-f)*smoothstep(0.,.06,f); s=.006+.006*rr.y; hot=1.; }
       else if(mode>3.5&&mode<4.5){ float f=fract(now*(.55+.5*rr.y)+rr.x*9.); p+=nr*(.03+.10*f)+vec3(sin(now*5.+rr.x*40.)*.05*f,f*(.45+.75*rr.z),cos(now*4.+rr.y*40.)*.05*f); a=step(rr.z*.999,rate)*(1.-f)*smoothstep(0.,.12,f)*mix(.9,.22,soft); s=mix(.030*(1.-f)+.010,.030+.045*f,soft); hot=1.-soft; }
       else if(mode>4.5&&mode<5.5){ float q=t-rr.x*.12; vec3 d=normalize(vec3(rr.y*1.2-.1,rr.z-.25,rr.x*7.-floor(rr.x*7.)-.5)); p=vec3(.44,.406,0.)+d*(.8+2.6*rr.z)*max(q,0.); p.y-=4.9*q*q; if(p.y<fl) p.y=fl; a=q>0.&&rr.y<.4?1.-smoothstep(.25,.95,q):0.; s=.006+.006*rr.x; hot=1.; }
+      else if(mode>6.5){ float f=fract(now*(.55+.5*rr.y)+rr.x*9.), g=(1.-f)*(1.-f); vec3 d=normalize(nr*vec3(1.,.4,1.)+(rr-.5)*.5); p+=d*g*(.75+.9*rr.z); a=step(rr.z*.999,rate)*smoothstep(0.,.35,f)*(1.-smoothstep(.93,1.,f)); s=.011+.022*f*f; hot=1.; }
       else if(mode>5.5){ float q=max(0.,t-rr.x*3.2); p+=nr*(.03+.16*rr.y)*q; p.y-=1.4*q*q; if(p.y<fl) p.y=fl; a=step(.001,q)*(1.-smoothstep(2.2,4.2,q)); s=.006+.010*rr.z; }
       else { float q=max(0.,t-rr.x*spr); vec3 w=vec3(sin(q*1.6+rr.y*40.),0.,cos(q*1.3+rr.z*40.))*.16*q; p+=nr*(.12+.35*rr.y)*q+vec3(0.,(.10+.42*rr.z)*q,0.)+w; a=(1.-smoothstep(1.6,4.6,q))*step(.001,q); s=.008+.010*rr.y; hot=1.; }
       vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=a>0.?projectionMatrix*m:vec4(2.,2.,2.,1.); gl_PointSize=clamp(h*s*1.8/max(-m.z,.1),1.,22.); }`,
@@ -79,7 +80,7 @@ window.buildGenso = (K, bell, BY) => {
   const brace = new T.Group(); brace.name = '梁の補強'; brace.visible = false; for (const e of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.022, .30, 3.0), steel); m.position.set(e * .19, 2.665, 0); m.castShadow = true; brace.add(m); }
 
   let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, meltIn = 0, dec = 0, decTo = 0, decK = 2.6, sk = 0, skTo = 0, brk = -1, drop = 0, dropV = -1, sq = 0, sqTo = 0, hot = 0, hotTo = 0, flash = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
-  const Y0 = bell.position.y, DROP = BY - .035, TOP = BY + 1.72, hotC = C('#000'), lampC = C('#fff');
+  const Y0 = bell.position.y, DROP = BY - .035, TOP = BY + 1.72, hotC = C('#000'), lampC = C('#fff'), feedC = C('#fff');
   const setP = (s, e, off) => { const there = e && !off, body = there && (e.state === 'liquid' || e.state === 'solid' && !e.ice && !e.glass); u['uCol' + s].value.set(e ? e.color : '#888'); u['uP' + s].value.set(e?.metal ?? 1, e?.rough ?? .3, body ? 1 : 0, e?.state === 'liquid' ? 1 : 0); u['uK' + s].value = !there ? 0 : e.state === 'gas' ? .45 : e.ice ? 2 : e.glass ? 1 : e.shell ? 3 : 0; };
   const pour = () => { melt = 0; meltIn = 0; pu.mode.value = 1; pu.t.value = 0; pu.col.value.set(cur.color); pm.color.set(cur.color); pm.metalness = cur.metal; pm.emissive.set(cur.hot ? C('#000').setRGB(...cur.hot) : '#000'); pm.emissiveIntensity = 1.2; du.uR.value = 0; pool.visible = true; busy = 4; };
   const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = 0; if (!b) { cur = null; wrap.visible = brace.visible = false; bell.position.y = Y0; drop = 0; dropV = -1; } busy = .2; };
@@ -89,7 +90,8 @@ window.buildGenso = (K, bell, BY) => {
     setP('B', e); cur = e; u.uMelt.value = 0; melt = -1; gone = false; dec = decTo = 0; hit = 99; cutT = 0; cutD = max(.05, d); u.uCut.value = 0; busy = d + .2;
     sk = skTo = e.ice ? 0 : e.frost || 0; u.uSk.value.y = sk; if (sk) { u.uSk.value.w = .6; u.uStB.value.set('#e6eef6'); } else u.uStB.value.set(e.tint || '#000');
     hot = 0; hotTo = e.hot && e.fx !== 'crit' ? min(.85, e.hotK) : 0; hotC.setRGB(...(e.hot || [0, 0, 0]));
-    u.uGlow.value.set(e.glow || (e.half ? '#9fd0ff' : '#000')); I = 0; const steam = e.hot && e.fx !== 'crit'; pu.mode.value = steam ? 4 : e.half ? 2 : 0; pu.soft.value = steam ? 1 : 0; pu.col.value.set(steam ? '#dfe6ee' : e.half ? '#a9d4ff' : '#fff'); pa = steam ? .22 : e.half ? min(.30, max(.012, .34 - e.logHalf * .019)) : 0; };
+    u.uGlow.value.set(e.glow || (e.half ? '#9fd0ff' : '#000')); I = 0; const steam = e.hot && e.fx !== 'crit'; pu.mode.value = steam ? 4 : e.half ? 2 : 0; pu.soft.value = steam ? 1 : 0; pu.col.value.set(steam ? '#dfe6ee' : e.half ? '#a9d4ff' : '#fff'); pa = steam ? .22 : e.half ? min(.30, max(.012, .34 - e.logHalf * .019)) : 0;
+    if (e.feed) { const c = C(e.glow || '#ffb765'); if (!e.glow) c.lerp(C('#8fb8ff'), e.feed); feedC.copy(c); pu.mode.value = 7; pu.col.value.copy(c); pa = .16 + .34 * e.feed; } };
   const burst = (mode, col, soft = 0) => { pu.mode.value = mode; pu.t.value = 0; pu.col.value.set(col); pu.soft.value = soft; };
   const strike = () => {
     cutT = cutD; hit = 0; busy = .5; if (!cur) return; const x = cur.fx, tint = cur.tint || '#888';
@@ -123,7 +125,7 @@ window.buildGenso = (K, bell, BY) => {
     if (decTo) { dec += (decTo - dec) * (1 - Math.exp(-dt * (gone ? goneK : decK))); if (gone && dec > 1) u.uPB.value.z = 0; u.uDecB.value = dec; }
     const gas = !!cur && (cur.state === 'gas' || cur.ice || cur.glass), lost = gas && gone; I += ((gas && !lost ? 1 : 0) - I) * (1 - Math.exp(-dt * (lost ? 3.2 : 5))); u.uI.value = I * (.92 + .08 * sin(now * 23) * sin(now * 7.3)) * (1 + 2.0 * Math.exp(-hit * 3.2));
     pu.rate.value = pa * (pu.mode.value === 4 ? 1 : 1 + 2.5 * Math.exp(-hit * 1.6)) * (cutT >= cutD ? 1 : 0); pts.visible = pu.mode.value > 0; plasma.visible = I > .01; for (const g of glass) g.visible = u.uKA.value + u.uKB.value > 0;
-    if (flash) { lamp.color.copy(lampC); lamp.intensity = 60 * Math.exp(-hit * 1.6) + 5; } else if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.copy(u.uGlow.value); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05 || dropV >= 0 && drop >= DROP) { lamp.color.set(hot > .05 ? '#ff7a3a' : cur.tint); lamp.intensity = hot > .05 ? hot * 7 : 10 * (.8 + .2 * sin(now * 19) * sin(now * 11)); } else lamp.intensity *= Math.exp(-dt * 6);
+    if (flash) { lamp.color.copy(lampC); lamp.intensity = 60 * Math.exp(-hit * 1.6) + 5; } else if (cur?.feed) { lamp.color.copy(feedC); lamp.intensity = (1.2 + 26 * Math.exp(-hit * (1.1 + 3 * cur.feed))) * min(1, cutT / cutD); } else if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.copy(u.uGlow.value); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05 || dropV >= 0 && drop >= DROP) { lamp.color.set(hot > .05 ? '#ff7a3a' : cur.tint); lamp.intensity = hot > .05 ? hot * 7 : 10 * (.8 + .2 * sin(now * 19) * sin(now * 11)); } else lamp.intensity *= Math.exp(-dt * 6);
     return busy > 0 || melt >= 0 && melt < 3; };
   let onThud = null;
   extra.add(lamp); bell.add(extra);
