@@ -38,26 +38,16 @@ window.ELEMENTS = (() => {
   const brt = { 82: .28, 81: .3, 49: .3, 79: .6, 13: .9 };
   // 気体の放電色
   const glow = { 1: '#ff5fa8', 2: '#ffb27a', 7: '#b07cff', 8: '#a8c8ff', 9: '#ffd29a', 10: '#ff4a1c', 17: '#b9f26a', 18: '#a56bff', 36: '#d6e4ff', 54: '#6fa0ff', 86: '#ff7a52', 96: '#b48cff', 113: '#ff4b38' };   // 96・113 番は崩れるときの光。キュリウムは暗闇で紫に光り、ニホニウムは日の丸の赤
-  const note = {
-    1: '塊にできないので、鐘の形の硝子に閉じこめて光らせます。撞いても鐘の音は鳴りません。',
-    4: '軽いのにとても硬い金属。金属の中では、いちばん高く響きます。', 5: '黒褐色で、軽くてとても硬い元素。百十八の中で、いちばん高く響く計算です。', 6: '黒鉛の鐘。同じ炭素でもダイヤモンドで作れたら、銅の4.5倍の高さで響きます。', 10: 'ネオン管と同じ、赤橙の光。撞くと明るくなるだけで、鐘の音は鳴りません。',
-    13: '銅よりずっと軽く、音はやや高め。', 26: '梵鐘と同じ大きさなら、銅より高い音。', 29: '音の高さの基準。梵鐘の青銅も、ほとんどがこの銅です。', 35: '赤褐色の液体。撞くと形を保てず、流れ落ちます。',
-    79: '重くてやわらかいので、銅の半分ほどの低い音になります。', 80: '常温で液体の金属。撞いたとたんに形が崩れます。', 82: '重くて、とてもやわらかい金属。低く鳴って、すぐ消えます。',
-    92: '半減期はおよそ45億年。鐘の形はほとんど崩れません。', 108: 'ごく少数の原子しか作られたことのない元素。この一打で鐘は消え、年が明けます。',
-    109: '核分裂の仕組みを解き明かした物理学者、リーゼ・マイトナーにちなむ名。鐘はすぐに消えます。', 110: '見つかった町、ドイツのダルムシュタットにちなむ名。いちばん長い半減期でも、わずか13秒ほどです。', 111: 'X線を見つけたレントゲンにちなむ名。この先の元素の中では長生きで、鐘は大きく欠けても残ります。',
-    112: '地動説のコペルニクスにちなむ名。水銀の真下にあり、液体と予想されています。撞くと流れ落ちます。', 113: '理化学研究所のチームが見つけた、日本生まれの元素。名も「日本」から。赤い光になって消えます。', 114: '見つけた研究所の名、フリョロフにちなむ。鉛の真下なのに、液体と予想されています。',
-    115: '研究所のあるモスクワ州にちなむ名。半減期は1秒を切り、余韻の途中で鐘が消えます。', 116: '共同で見つけたアメリカのリバモア研究所にちなむ名。鳴ったと思うと、もう消えています。', 117: 'アメリカのテネシー州にちなむ名。118の元素の中で、いちばん新しく見つかりました。',
-    118: '周期表の端。撞いた瞬間に消え、音もほとんど残りません。希ガスの仲間なのに、固体と予想されています。' };
-  const kindNote = { y: '', a: 'ナイフで切れるほどやわらかく、響きが続きません。', e: '', t: '', p: '', L: '見た目も音も、隣の元素とよく似ています。', A: '', m: '硬くてもろく、余韻は短め。', n: '金属ではないので、鐘らしくは響きません。', g: '塊にできないので、硝子の鐘に閉じこめて光らせます。鐘の音は鳴りません。', l: '', x: '原子を少しずつ作れるだけで、塊の色も音も分かっていません。姿は想像です。' };
   const CU = Math.sqrt(130 / 8.935), E = [null];
   for (const r of rows.split(/[|\n]/)) {
     const [z, sym, name, k, d, y, prov, hl] = r.trim().split(/\s+/), Z = +z, c = cls[k], n = s => parseFloat(s) || 0;
     const calc = n(y) && n(d), ratio = calc ? Math.sqrt(n(y) / n(d)) / CU : n(prov);
-    E.push({ Z, sym, name, k, state: k === 'g' ? 'gas' : k === 'l' || k === 'y' ? 'liquid' : 'solid', kind: c[0], color: col[Z] || c[1], metal: Z === 35 || Z === 5 ? 0 : c[2], rough: rough[Z] ?? c[3], ratio, basis: !calc ? '仮の値' : y.endsWith('*') ? '理論値より' : y.endsWith('~') ? '推定' : '実測値より', young: n(y), rho: n(d), dec: dec[Z] ?? c[4], bright: brt[Z] ?? c[5], logHalf: n(hl), half: half[Z], vanish: Z >= 108 && k === 'x' && n(hl) < 1.3, glow: glow[Z], note: note[Z] ?? (half[Z] && k !== 'x' && k !== 'g' ? '放射線を出しながら、少しずつ別の元素に変わっていきます。' : kindNote[k]) });
+    E.push({ Z, sym, name, k, state: k === 'g' ? 'gas' : k === 'l' || k === 'y' ? 'liquid' : 'solid', kind: c[0], color: col[Z] || c[1], metal: Z === 35 || Z === 5 ? 0 : c[2], rough: rough[Z] ?? c[3], ratio, basis: !calc ? '仮の値' : y.endsWith('*') ? '理論値より' : y.endsWith('~') ? '推定' : '実測値より', young: n(y), rho: n(d), dec: dec[Z] ?? c[4], bright: brt[Z] ?? c[5], logHalf: n(hl), half: half[Z], vanish: Z >= 108 && k === 'x' && n(hl) < 1.3, glow: glow[Z] });
   }
   return E;
 })();
 
-// 元素 → 合成音の指定。高さは銅（220Hz）との比
-window.elementTone = e => e.state !== 'solid' ? { kind: e.state, tick: e.logHalf } : {
-  kind: 'bell', f: 220 * e.ratio, dec: e.dec * .40, bright: e.bright, tick: e.logHalf, cut: e.vanish ? .1 + .8 * (e.logHalf + 3.2) / 4.4 : 0, loud: Math.min(1.7, Math.max(.6, e.ratio ** -.35)) };
+// fate.js の raw か fixed → 合成音の指定。高さは銅（220Hz）との比。cut: 鐘が壊れたり消えたりして音が途切れるまでの秒
+window.elementTone = s => s.state !== 'solid' ? { kind: s.state, tick: s.half ? s.logHalf : 0 } : {
+  kind: 'bell', f: 220 * s.ratio, dec: s.dec * .40, bright: s.bright, tick: s.half ? s.logHalf : 0, cut: s.vanish ? .1 + .8 * (s.logHalf + 3.2) / 4.4 : { shatter: .28, evap: .22, tear: .55 }[s.fx] || 0,
+  fx: { shatter: 'crash', chip: 'chip', heavy: 'creak', spark: 'spark', crit: 'boom', evap: 'boom', bubble: 'fizz' }[s.fx], loud: Math.min(1.7, Math.max(.6, s.ratio ** -.35)) };
