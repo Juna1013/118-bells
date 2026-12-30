@@ -35,11 +35,12 @@ window.buildGarden = (K, M) => {
   const { T, V, lerp, clamp, smooth, rnd, noise, fbm, Acc, at, stone, line, circle, rect, canvas, tex } = K, { PI, sin, cos, hypot, max, min, abs } = Math, GY = -.95;
   const G = new T.Group(); G.name = '境内';
   // 夜空
-  const sky = new T.Mesh(new T.SphereGeometry(180, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: {}, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  const sky = new T.Mesh(new T.SphereGeometry(180, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { dawn: { value: 0 } }, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float dawn; varying vec3 d; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){ vec3 v=normalize(d); float y=max(v.y,0.); vec3 c=mix(vec3(.052,.058,.115),vec3(.008,.012,.036),pow(y,.45)); c+=vec3(.075,.040,.045)*exp(-y*9.);
       vec2 q=vec2(atan(v.z,v.x)*3.,y*7.); float cl=n(q*1.3)*.5+n(q*3.1+7.)*.3+n(q*7.+3.)*.2; c=mix(c,vec3(.045,.050,.085),smoothstep(.45,.85,cl)*.7*(1.-y*.6));
       vec2 g=vec2(atan(v.z,v.x)/6.28318*420.,asin(clamp(v.y,-1.,1.))/3.14159*210.); vec2 id=floor(g),f=fract(g)-.5; float r=h(id); float s=step(.986,r)*smoothstep(.26,.0,length(f-vec2(h(id+3.)-.5,h(id+9.)-.5)*.5))*(.3+2.2*pow(h(id+5.),5.)); c+=s*vec3(.85,.92,1.)*smoothstep(.06,.4,y)*(1.-smoothstep(.45,.8,cl));
+      if(dawn>0.){ float az=distance(normalize(v.xz+1e-5),normalize(vec2(-.42,-1.))); vec3 m=mix(vec3(.95,.46,.20),vec3(.20,.34,.66),smoothstep(0.,.42,y)); m=mix(m,vec3(.42,.36,.52),smoothstep(.4,1.8,az)*.6*(1.-y)); float a=distance(v,normalize(vec3(-.42,.115,-1.))); m+=vec3(1.,.55,.22)*(.9*exp(-a*7.)+.35*exp(-a*2.2))+vec3(6.,4.6,2.8)*smoothstep(.040,.034,a); m+=vec3(.5,.28,.2)*smoothstep(.5,.9,cl)*exp(-y*3.); c=mix(c,m,dawn); }
       gl_FragColor=vec4(c,1.); 
       #include <colorspace_fragment>
     }` })); sky.name = '夜空'; G.add(sky);
