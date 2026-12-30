@@ -37,12 +37,12 @@ window.buildGenso = (K, bell, BY) => {
   /* ── 粒子: 1 しぶき 2 放射 3 消散 ── */
   const N = 1500, sp = new Float32Array(N * 3), sn = new Float32Array(N * 3), sr = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const th = rnd() * 2 * PI, y = rnd() * 1.15, p = bell.userData.surf(th, y), n = bell.userData.nrm(th, y); sp.set([p.x, p.y, p.z], i * 3); sn.set([n.x, n.y, n.z], i * 3); sr.set([rnd(), rnd(), rnd()], i * 3); }
   const pg = new T.BufferGeometry(); for (const [k, a] of [['position', sp], ['nr', sn], ['rr', sr]]) pg.setAttribute(k, new T.BufferAttribute(a, 3));
-  const pu = { t: { value: 0 }, mode: { value: 0 }, rate: { value: 0 }, h: { value: 900 }, col: { value: C('#fff') }, now: { value: 0 } };
-  const pts = new T.Points(pg, new T.ShaderMaterial({ uniforms: pu, transparent: true, depthWrite: false, vertexShader: `attribute vec3 nr,rr; uniform float t,mode,rate,h,now; varying float a; varying float hot;
+  const pu = { t: { value: 0 }, spr: { value: 1 }, mode: { value: 0 }, rate: { value: 0 }, h: { value: 900 }, col: { value: C('#fff') }, now: { value: 0 } };
+  const pts = new T.Points(pg, new T.ShaderMaterial({ uniforms: pu, transparent: true, depthWrite: false, vertexShader: `attribute vec3 nr,rr; uniform float t,mode,rate,h,now,spr; varying float a; varying float hot;
     void main(){ vec3 p=position; float s=.010; a=0.; hot=0.;
       if(mode<1.5){ float q=t-position.y*.42-rr.x*.5; if(q>0.){ p+=nr*(.25+.9*rr.y)*q+vec3(rr.z-.5,.35+1.1*rr.y,rr.x-.5)*q; p.y-=4.9*q*q; float fl=-${BY.toFixed(2)}+.045; if(p.y<fl){ p.y=fl; } a=1.-smoothstep(.9,1.7,q); s=.007+.014*rr.z; } }
       else if(mode<2.5){ float L=.35+.75*rr.y, f=fract(now/L+rr.x*7.); vec3 d=normalize(nr+(rr-.5)*1.3); p+=d*f*(.35+.5*rr.z); a=step(rr.z*.999,rate)*(1.-f)*smoothstep(0.,.06,f); s=.006+.006*rr.y; hot=1.; }
-      else { float q=max(0.,t-rr.x*1.0); vec3 w=vec3(sin(q*1.6+rr.y*40.),0.,cos(q*1.3+rr.z*40.))*.16*q; p+=nr*(.12+.35*rr.y)*q+vec3(0.,(.10+.42*rr.z)*q,0.)+w; a=(1.-smoothstep(1.6,4.6,q))*step(.001,q); s=.008+.010*rr.y; hot=1.; }
+      else { float q=max(0.,t-rr.x*spr); vec3 w=vec3(sin(q*1.6+rr.y*40.),0.,cos(q*1.3+rr.z*40.))*.16*q; p+=nr*(.12+.35*rr.y)*q+vec3(0.,(.10+.42*rr.z)*q,0.)+w; a=(1.-smoothstep(1.6,4.6,q))*step(.001,q); s=.008+.010*rr.y; hot=1.; }
       vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=a>0.?projectionMatrix*m:vec4(2.,2.,2.,1.); gl_PointSize=clamp(h*s*1.8/max(-m.z,.1),1.,22.); }`,
     fragmentShader: 'uniform vec3 col; varying float a,hot; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; vec3 c=hot>.5?col*(1.+2.2*smoothstep(.3,0.,d)):col*(.35+.9*smoothstep(.42,.05,length(gl_PointCoord-vec2(.38,.34)))); gl_FragColor=vec4(c,a*smoothstep(.5,hot>.5?.05:.38,d)); }' })); pts.frustumCulled = false; pts.renderOrder = 4; extra.add(pts);
 
@@ -53,7 +53,7 @@ window.buildGenso = (K, bell, BY) => {
   const pool = new T.Mesh(new T.CircleGeometry(1.5, 72), pm); pool.rotation.x = -PI / 2; pool.position.y = -BY + .034; pool.receiveShadow = true; pool.visible = false; extra.add(pool);
   const lamp = new T.PointLight(0xffffff, 0, 5.5, 1.8); lamp.position.set(0, .62, 0);
 
-  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, dec = 0, decTo = 0, pa = 0, busy = 0, gone = false, I = 0;
+  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, dec = 0, decTo = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
   const TOP = BY + 1.72, setP = (s, e, off) => { u['uCol' + s].value.set(e ? e.color : '#888'); u['uP' + s].value.set(e?.metal ?? 1, e?.rough ?? .3, e && e.state !== 'gas' && !off ? 1 : 0, e?.state === 'liquid' ? 1 : 0); u['uK' + s].value = e?.state === 'gas' && !off ? 1 : 0; };
   const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = 0; if (!b) cur = null; busy = .2; };
   const set = (e, d = .7) => {                                 // 次の元素へ。下から上へ入れ替わる
@@ -63,7 +63,7 @@ window.buildGenso = (K, bell, BY) => {
   const strike = v => {
     cutT = cutD; hit = 0; busy = .5; if (!cur) return;
     if (cur.state === 'liquid') { melt = 0; pu.mode.value = 1; pu.t.value = 0; pu.col.value.set(cur.color); pm.color.set(cur.color); pm.metalness = cur.metal; du.uR.value = 0; pool.visible = true; busy = 4; }
-    if (cur.Z === 108) { decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.col.value.set('#ffd9a0'); u.uGlow.value.set('#ffb765'); gone = true; busy = 3; }
+    if (cur.vanish) { const k = (1.2 - cur.logHalf) / 4.36; goneK = 2.2 * 11 ** k; decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.spr.value = 2.2 / goneK; pu.col.value.set(cur.glow || '#ffd9a0').lerp(C('#bcd4ff'), cur.glow ? 0 : k); u.uGlow.value.set(cur.glow || '#ffb765').lerp(C('#9cc0ff'), cur.glow ? 0 : k); gone = true; busy = 3; }   // 半減期が短いほど速く消える
     else if (cur.half && cur.state === 'solid') { decTo = min(.50, max(.13, .56 - cur.logHalf * .024)); busy = 2; }          // 半減期が短いほど大きく欠ける
   };
   const update = (dt, now, hpx) => {
@@ -71,10 +71,10 @@ window.buildGenso = (K, bell, BY) => {
     if (cutT < cutD) { cutT += dt; const k = min(1, cutT / cutD); u.uCut.value = k >= 1 ? 9 : BY - .1 + (TOP - BY + .2) * k; } else u.uCut.value = 9;
     if (melt >= 0) { melt += dt; u.uMelt.value = melt + 1e-3; if (melt > 2.8) u.uPB.value.z = 0; const k = min(1, max(0, (melt - .35) / 1.9)); du.uR.value = 1.42 * (1 - (1 - k) ** 2.2); du.uS.value = Math.exp(-max(0, melt - .6) * .9); }
     else if (pool.visible) { du.uR.value -= dt * 1.6; if (du.uR.value <= 0) pool.visible = false; }
-    if (decTo) { dec += (decTo - dec) * (1 - Math.exp(-dt * (gone ? 2.2 : 2.6))); if (gone && dec > 1) u.uPB.value.z = 0; u.uDecB.value = dec; }
+    if (decTo) { dec += (decTo - dec) * (1 - Math.exp(-dt * (gone ? goneK : 2.6))); if (gone && dec > 1) u.uPB.value.z = 0; u.uDecB.value = dec; }
     const gas = cur?.state === 'gas'; I += ((gas ? 1 : 0) - I) * (1 - Math.exp(-dt * 5)); u.uI.value = I * (.92 + .08 * sin(now * 23) * sin(now * 7.3)) * (1 + 2.0 * Math.exp(-hit * 3.2));
     pu.rate.value = pa * (1 + 2.5 * Math.exp(-hit * 1.6)) * (cutT >= cutD ? 1 : 0); pts.visible = pu.mode.value > 0; plasma.visible = I > .01; for (const g of glass) g.visible = u.uKA.value + u.uKB.value > 0;
-    if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.set('#ffc27a'); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else lamp.intensity *= Math.exp(-dt * 6);
+    if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.copy(u.uGlow.value); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else lamp.intensity *= Math.exp(-dt * 6);
     return busy > 0 || cur?.state === 'liquid' && melt >= 0 && melt < 3; };
   extra.add(lamp); bell.add(extra);
   return { enable, set, strike, update, lamp, get gone() { return gone; }, u };
