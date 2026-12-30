@@ -1,47 +1,67 @@
-// 元素の鐘。青銅の鐘と同じ形のまま、色・金属感・粗さを差し替え、状態ごとの演出（硝子と発光、融け落ち、崩壊）をつける。
+// 元素の鐘。青銅の鐘と同じ形のまま、色・金属感・粗さを差し替え、fate.js が決めた「起きること」（散る、割れる、錆びる、融ける…）と対策（氷、樹脂、鋼の輪…）を見せる。
+// 模様や変形の計算は、揺れや落下でずれないよう、すべて鐘に固定した座標 vO（青銅の鐘が静止しているときの世界座標と同じ）で行う。
 window.buildGenso = (K, bell, BY) => {
-  const { T, V, rnd } = K, { PI, sin, cos, min, max } = Math, C = h => new T.Color(h);
+  const { T, V, rnd } = K, { PI, sin, cos, min, max, abs } = Math, C = h => new T.Color(h);
   const src = bell.children.filter(o => o.isMesh), by = n => src.find(o => o.name === n), body = by('鐘身'), inn = by('内面'), extra = new T.Group(); extra.name = '元素の演出'; extra.visible = false;
-  const u = { uT: { value: 0 }, uMelt: { value: 0 }, uCut: { value: 9 }, uColA: { value: C('#888') }, uColB: { value: C('#888') }, uPA: { value: new T.Vector4(1, .3, 0, 0) }, uPB: { value: new T.Vector4(1, .3, 0, 0) }, uKA: { value: 0 }, uKB: { value: 0 }, uDecA: { value: 0 }, uDecB: { value: 0 }, uGlow: { value: C('#000') }, uI: { value: 0 } };
-  // uP = (金属感, 粗さ, 実体があるか, 液体か)、uK = 硝子の器か
-  const common = `uniform float uT,uMelt,uCut,uKA,uKB,uDecA,uDecB,uI; uniform vec3 uColA,uColB,uGlow; uniform vec4 uPA,uPB; varying vec3 vO; varying float vFy;
+  const u = { uT: { value: 0 }, uMelt: { value: 0 }, uCut: { value: 9 }, uColA: { value: C('#888') }, uColB: { value: C('#888') }, uPA: { value: new T.Vector4(1, .3, 0, 0) }, uPB: { value: new T.Vector4(1, .3, 0, 0) }, uKA: { value: 0 }, uKB: { value: 0 }, uDecA: { value: 0 }, uDecB: { value: 0 }, uGlow: { value: C('#000') }, uI: { value: 0 },
+    uBI: { value: new T.Matrix4() }, uFl: { value: .035 }, uBrkA: { value: new T.Vector2() }, uBrkB: { value: new T.Vector2() }, uStA: { value: C('#000') }, uStB: { value: C('#000') }, uSk: { value: new T.Vector4(0, 0, .85, .85) }, uHot: { value: C('#000') }, uSq: { value: 0 } };
+  // uP = (金属感, 粗さ, 実体があるか, 液体か)、uK = 0 なし / .45 むき出しの気体 / 1 硝子の器 / 2 氷 / 3 樹脂などの透明な膜、uBrk = (割れてからの秒, 砕ける割合)、uSk = (錆などの広がり A, B, その粗さ A, B)
+  const common = `uniform float uT,uMelt,uCut,uKA,uKB,uDecA,uDecB,uI; uniform vec3 uColA,uColB,uGlow; uniform vec4 uPA,uPB,uSk; uniform mat4 uBI; uniform float uFl,uSq; uniform vec2 uBrkA,uBrkB; uniform vec3 uStA,uStB,uHot; varying vec3 vO; varying float vFy,vId;
     float gh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-    float gn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }\n`;
+    float gn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }
+    float gw(vec3 x){ vec3 p=vec3(.8*x.x+.6*x.z,x.y,.8*x.z-.6*x.x); p+=1.9*(vec3(gn(p*.55),gn(p*.55+7.),gn(p*.55+13.))-.5); return gn(p)*.52+gn(p.yzx*2.3+4.)*.28+gn(p.zxy*5.7+9.)*.20; }\n`;
   const vert = `
-    vO=(modelMatrix*vec4(transformed,1.)).xyz; vFy=vO.y;
-    if(uMelt>0.){ float an=atan(vO.x,vO.z), n=gn(vec3(sin(an)*2.2,vO.y*.7,cos(an)*2.2)), tt=max(0.,uMelt-(vO.y-${BY.toFixed(2)})*.42-n*.38), fall=3.0*tt*tt; transformed.xz*=1.-.30*n*smoothstep(0.,.7,tt)+.05*sin(vO.y*9.+uT*8.)*smoothstep(0.,.3,tt); transformed.y-=fall; vFy=vO.y-fall; }
-    else if(uPB.w>.5){ transformed+=normal*.0035*sin(vO.y*26.-uT*3.+sin(atan(vO.x,vO.z)*5.)*1.5); }\n`;
-  const pick = `float gy=uCut-vO.y; if(uCut<4.) gy+=(gn(vec3(vO.x*7.,vO.y*5.,vO.z*7.))-.5)*.16; bool isB=gy>0.; vec4 gP=isB?uPB:uPA; float gK=isB?uKB:uKA, gDec=isB?uDecB:uDecA, gN=1.; if(gDec>0.) gN=gn(vO*13.)*.62+gn(vO*37.)*.38; if(vFy<.035) discard;\n`;
+    vO=(uBI*modelMatrix*vec4(transformed,1.)).xyz; vFy=vO.y; vId=0.; bool vb=vO.y<uCut; vec2 bk=vb?uBrkB:uBrkA;
+    if(vb&&uMelt>0.){ float an=atan(vO.x,vO.z), n=gn(vec3(sin(an)*2.2,vO.y*.7,cos(an)*2.2)), tt=max(0.,uMelt-(vO.y-${BY.toFixed(2)})*.42-n*.38), fall=3.0*tt*tt; transformed.xz*=1.-.30*n*smoothstep(0.,.7,tt)+.05*sin(vO.y*9.+uT*8.)*smoothstep(0.,.3,tt); transformed.y-=fall; vFy=vO.y-fall; }
+    else if(vb&&uPB.w>.5){ transformed+=normal*.0035*sin(vO.y*26.-uT*3.+sin(atan(vO.x,vO.z)*5.)*1.5); }
+    else if(vb&&uSq>0.){ float h=vO.y-${BY.toFixed(2)}; transformed.y-=uSq*(.26*h+.10*h*(vO.x*.9+vO.z*.5)); transformed.xz*=1.+uSq*.24*(1.-smoothstep(0.,1.3,h)); }
+    else if(vb&&uSq<0.){ transformed.y+=uSq*.085*(2.36-vO.y); transformed.xz*=1.+uSq*.07*smoothstep(.9,1.9,vO.y); }
+    if(bk.y>0.){                                       // かけらに分けて落とす（ボロノイ分割）
+      const float S=.19; vec3 g=floor(vO/S), c=vec3(0.), id=vec3(0.); float bd=9.;
+      for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){ vec3 q=g+vec3(x,y,z)+37.; vec3 e=(q-37.+vec3(gh(q),gh(q+5.3),gh(q+11.7)))*S; float d=distance(e,vO); if(d<bd){ bd=d; c=e; id=q; } }
+      vec3 h=vec3(gh(id+2.1),gh(id+7.9),gh(id+17.3)), hp=c-vec3(.43,1.126,0.); float w=bk.y>.99?1.:bk.y*2.4*exp(-dot(hp,hp)*9.);
+      if(h.x<w){ vec3 v=vec3(c.x,0.,c.z)/max(length(c.xz),.05)*(.25+.9*h.y)+vec3(-.25,.1+.5*h.z,.4*(h.x-.5)); float fl=uFl+.045, tl=(v.y+sqrt(max(0.,v.y*v.y+19.6*(c.y-fl))))/9.8, t=min(max(0.,bk.x-length(hp)*.10),tl), an=(h.z-.5)*11.*t;
+        vec3 k=normalize(h-.5+.01), p=vO-c; float co=cos(an), si=sin(an); p=p*co+cross(k,p)*si+k*dot(k,p)*(1.-co); vec3 np=c+v*t+p; np.y-=4.9*t*t; np.y=max(np.y,uFl+.004+.03*h.y); transformed+=np-vO; vId=1000.*(1.+h.y+h.z); vFy=np.y;
+        #ifdef USE_FRAG_N
+        vec3 on=objectNormal; on=on*co+cross(k,on)*si+k*dot(k,on)*(1.-co); vNormal=normalize(normalMatrix*on);
+        #endif
+      } }\n`;
+  const pick = `float gy=uCut-vO.y; if(uCut<4.) gy+=(gn(vec3(vO.x*7.,vO.y*5.,vO.z*7.))-.5)*.16; bool isB=gy>0.; vec4 gP=isB?uPB:uPA; float gK=isB?uKB:uKA, gDec=isB?uDecB:uDecA, gN=1., gSk=isB?uSk.y:uSk.x, gSm=0.; if(fwidth(vId)>.02) discard; if(gSk>0.){ float th=mix(.80,.16,gSk); gSm=smoothstep(th-.04,th+.14,gw(vO*6.)); } if(gDec>0.) gN=gn(vO*13.)*.62+gn(vO*37.)*.38; if(vFy<uFl) discard;\n`;
   const solid = pick + `if(gP.z<.5) discard; if(gDec>0.&&gN<gDec) discard;\n`;
   const patch = (m, mode, key) => { m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u); s.vertexShader = common + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vert); let f = common + s.fragmentShader;
+    Object.assign(s.uniforms, u); s.vertexShader = (mode === 'depth' ? '' : '#define USE_FRAG_N\n') + common + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + vert + (mode === 'glass' ? 'if((vb?uKB:uKA)>2.5) transformed+=normal*.011;\n' : '')); let f = common + s.fragmentShader;
     if (mode === 'depth') f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + solid);
-    else if (mode === 'glass') f = f.replace('#include <color_fragment>', pick + 'if(gK<.5) discard;\n').replace('#include <opaque_fragment>', `
+    else if (mode === 'glass') f = f.replace('#include <color_fragment>', pick + 'if(gK<.3) discard;\n').replace('#include <opaque_fragment>', `
       float gF=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),2.4); vec3 gS=reflectedLight.directSpecular+reflectedLight.indirectSpecular; float gL=min(1.,dot(gS,vec3(.33))*1.6);
-      vec3 gC=gS*1.3+vec3(.55,.66,.78)*gF*.18+uGlow*uI*(.10+.60*gF); gl_FragColor=vec4(gC/max(.05,min(.9,.05+gF*.45+gL)),min(.9,.05+gF*.45+gL));`);
-    else f = f.replace('#include <color_fragment>', solid + `diffuseColor.rgb=isB?uColB:uColA; ${mode === 'cast' ? 'diffuseColor.rgb*=clamp(vColor.g/.115,.22,1.12);' : mode === 'inner' ? 'diffuseColor.rgb*=.75;' : ''}\n`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gP.y+(gP.w<.5?(gn(vO*11.)-.5)*.12:0.),.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gP.x;')
+      vec3 gC=gS*1.3+vec3(.55,.66,.78)*gF*.18+uGlow*uI*(.10+.60*gF); float gA=min(.9,.05+gF*.45+gL); if(gK>1.5&&gK<2.5){ float fr=smoothstep(.36,.68,gw(vO*9.)), li=.10+min(1.,dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.33))*1.3); gC+=vec3(.80,.90,1.)*li*(.16+.42*fr)+uGlow*uI*.10*fr; gA=min(.95,gA+.18+.42*fr); }
+      if(gK<.7){ gC=uGlow*uI*(.05+.95*gF)+mix(uGlow,vec3(1.),.5)*gL*.35*uI; gA=min(.75,(.04+.60*gF+.25*gL)*min(1.,uI)); }                      // むき出しの気体: 光の輪郭だけ
+      gl_FragColor=vec4(gC/max(.05,gA),gA);`);
+    else f = f.replace('#include <color_fragment>', solid + `diffuseColor.rgb=isB?uColB:uColA; ${mode === 'cast' ? 'diffuseColor.rgb*=clamp(vColor.g/.115,.22,1.12);' : mode === 'inner' ? 'diffuseColor.rgb*=.75;' : ''} diffuseColor.rgb=mix(diffuseColor.rgb,isB?uStB:uStA,gSm);\n`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(clamp(gP.y+(gP.w<.5?(gn(vO*11.)-.5)*.12:0.),.04,1.),isB?uSk.w:uSk.z,gSm);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gP.x*(1.-gSm);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if(gP.w>.5){ vec3 q=vO*7.+vec3(0.,-uT*.7,uT*.25); float e0=gn(q); normal=normalize(normal+.55*vec3(gn(q+vec3(.35,0,0))-e0,gn(q+vec3(0,.35,0))-e0,gn(q+vec3(0,0,.35))-e0)); }')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance+=vec3(1.,.62,.30)*1.6*smoothstep(.045,.0,abs(gy))*step(uCut,3.4); if(gDec>0.) totalEmissiveRadiance+=uGlow*2.2*smoothstep(.055,.0,gN-gDec);`);
+        totalEmissiveRadiance+=vec3(1.,.62,.30)*1.6*smoothstep(.045,.0,abs(gy))*step(uCut,3.4); if(gDec>0.) totalEmissiveRadiance+=uGlow*2.2*smoothstep(.055,.0,gN-gDec); if(isB) totalEmissiveRadiance+=uHot*(.75+.5*gn(vO*5.+vec3(0.,-uT*.25,0.)));`);
     s.fragmentShader = f; }; m.customProgramCacheKey = () => 'genso-' + key; return m; };
   const nm = body.material.normalMap, std = o => new T.MeshStandardMaterial(o);
-  const mats = new Map([[body.material, patch(std({ name: '元素・側面', normalMap: nm }), 'body', 'body')], [inn.material, patch(std({ name: '元素・内面', vertexColors: true, side: T.DoubleSide }), 'inner', 'inner')], [by('竜頭').material, patch(std({ name: '元素・鋳物', vertexColors: true }), 'cast', 'cast')]]);
+  const mats = new Map([[body.material, patch(std({ name: '元素・側面', normalMap: nm, side: T.DoubleSide }), 'body', 'body')], [inn.material, patch(std({ name: '元素・内面', vertexColors: true, side: T.DoubleSide }), 'inner', 'inner')], [by('竜頭').material, patch(std({ name: '元素・鋳物', vertexColors: true, side: T.DoubleSide }), 'cast', 'cast')]]);
   const depth = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), 'depth', 'depth'), old = src.map(o => o.material);
   const gO = { color: 0xdfe8ef, roughness: .07, metalness: 0, transparent: true, depthWrite: false }, gB = patch(std({ ...gO, name: '硝子・側面', normalMap: nm }), 'glass', 'glassB'), gC = patch(std({ ...gO, name: '硝子・鋳物', vertexColors: true }), 'glass', 'glassC');
   const glass = src.filter(o => o !== inn).map(o => { const m = new T.Mesh(o.geometry, o === body ? gB : gC); m.position.copy(o.position); m.renderOrder = 3; extra.add(m); return m; });
   // 器の中の放電
-  const plasma = new T.Mesh(inn.geometry, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: common + 'varying vec3 vN,vV; void main(){ vec3 transformed=position*vec3(.93,.965,.93)+vec3(0.,.02,0.); vO=(modelMatrix*vec4(transformed,1.)).xyz; vec4 m=modelViewMatrix*vec4(transformed,1.); vN=normalMatrix*normal; vV=-m.xyz; vFy=0.; gl_Position=projectionMatrix*m; }',
-    fragmentShader: common + 'varying vec3 vN,vV; void main(){ float d=abs(dot(normalize(vN),normalize(vV))), a=atan(vO.x,vO.z), n=gn(vec3(vO.x*5.,vO.y*3.2-uT*.9,vO.z*5.))*.6+gn(vec3(vO.x*13.,vO.y*7.-uT*2.1,vO.z*13.))*.4; float b=smoothstep(.40,.78,n); float k=(uCut-vO.y>0.?uKB:uKA); vec3 c=uGlow*(pow(d,1.6)*(.30+.95*b))+mix(uGlow,vec3(1.),.45)*pow(d,3.)*b*b*.55; gl_FragColor=vec4(c*uI*k*.62,1.); }' })); plasma.renderOrder = 2; extra.add(plasma);
+  const plasma = new T.Mesh(inn.geometry, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: common + 'varying vec3 vN,vV; void main(){ vec3 transformed=position*vec3(.93,.965,.93)+vec3(0.,.02,0.); vO=(uBI*modelMatrix*vec4(transformed,1.)).xyz; vId=0.; vec4 m=modelViewMatrix*vec4(transformed,1.); vN=normalMatrix*normal; vV=-m.xyz; vFy=0.; gl_Position=projectionMatrix*m; }',
+    fragmentShader: common + 'varying vec3 vN,vV; void main(){ float d=abs(dot(normalize(vN),normalize(vV))), a=atan(vO.x,vO.z), n=.5+(gw(vec3(vO.x*4.2,vO.y*2.8-uT*.8,vO.z*4.2))-.5)*1.25; float b=smoothstep(.40,.78,n); float k=(uCut-vO.y>0.?uKB:uKA); k=k>2.5||k<.3?0.:k<.7?1.25:1.; vec3 c=uGlow*(pow(d,1.6)*(.30+.95*b))+mix(uGlow,vec3(1.),.45)*pow(d,3.)*b*b*.55; gl_FragColor=vec4(c*uI*k*.62,1.); }' })); plasma.renderOrder = 2; extra.add(plasma);
 
-  /* ── 粒子: 1 しぶき 2 放射 3 消散 ── */
+  /* ── 粒子: 1 しぶき 2 放射 3 消散 4 炎・湯気 5 火花 6 粉 ── */
   const N = 1500, sp = new Float32Array(N * 3), sn = new Float32Array(N * 3), sr = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const th = rnd() * 2 * PI, y = rnd() * 1.15, p = bell.userData.surf(th, y), n = bell.userData.nrm(th, y); sp.set([p.x, p.y, p.z], i * 3); sn.set([n.x, n.y, n.z], i * 3); sr.set([rnd(), rnd(), rnd()], i * 3); }
   const pg = new T.BufferGeometry(); for (const [k, a] of [['position', sp], ['nr', sn], ['rr', sr]]) pg.setAttribute(k, new T.BufferAttribute(a, 3));
-  const pu = { t: { value: 0 }, spr: { value: 1 }, mode: { value: 0 }, rate: { value: 0 }, h: { value: 900 }, col: { value: C('#fff') }, now: { value: 0 } };
-  const pts = new T.Points(pg, new T.ShaderMaterial({ uniforms: pu, transparent: true, depthWrite: false, vertexShader: `attribute vec3 nr,rr; uniform float t,mode,rate,h,now,spr; varying float a; varying float hot;
+  const pu = { t: { value: 0 }, spr: { value: 1 }, mode: { value: 0 }, rate: { value: 0 }, h: { value: 900 }, col: { value: C('#fff') }, now: { value: 0 }, fl: { value: -BY + .045 }, soft: { value: 0 } };
+  const pts = new T.Points(pg, new T.ShaderMaterial({ uniforms: pu, transparent: true, depthWrite: false, vertexShader: `attribute vec3 nr,rr; uniform float t,mode,rate,h,now,spr,fl,soft; varying float a; varying float hot;
     void main(){ vec3 p=position; float s=.010; a=0.; hot=0.;
-      if(mode<1.5){ float q=t-position.y*.42-rr.x*.5; if(q>0.){ p+=nr*(.25+.9*rr.y)*q+vec3(rr.z-.5,.35+1.1*rr.y,rr.x-.5)*q; p.y-=4.9*q*q; float fl=-${BY.toFixed(2)}+.045; if(p.y<fl){ p.y=fl; } a=1.-smoothstep(.9,1.7,q); s=.007+.014*rr.z; } }
+      if(mode<1.5){ float q=t-position.y*.42-rr.x*.5; if(q>0.){ p+=nr*(.25+.9*rr.y)*q+vec3(rr.z-.5,.35+1.1*rr.y,rr.x-.5)*q; p.y-=4.9*q*q; if(p.y<fl){ p.y=fl; } a=1.-smoothstep(.9,1.7,q); s=.007+.014*rr.z; } }
       else if(mode<2.5){ float L=.35+.75*rr.y, f=fract(now/L+rr.x*7.); vec3 d=normalize(nr+(rr-.5)*1.3); p+=d*f*(.35+.5*rr.z); a=step(rr.z*.999,rate)*(1.-f)*smoothstep(0.,.06,f); s=.006+.006*rr.y; hot=1.; }
+      else if(mode>3.5&&mode<4.5){ float f=fract(now*(.55+.5*rr.y)+rr.x*9.); p+=nr*(.03+.10*f)+vec3(sin(now*5.+rr.x*40.)*.05*f,f*(.45+.75*rr.z),cos(now*4.+rr.y*40.)*.05*f); a=step(rr.z*.999,rate)*(1.-f)*smoothstep(0.,.12,f)*mix(.9,.22,soft); s=mix(.030*(1.-f)+.010,.030+.045*f,soft); hot=1.-soft; }
+      else if(mode>4.5&&mode<5.5){ float q=t-rr.x*.12; vec3 d=normalize(vec3(rr.y*1.2-.1,rr.z-.25,rr.x*7.-floor(rr.x*7.)-.5)); p=vec3(.44,.406,0.)+d*(.8+2.6*rr.z)*max(q,0.); p.y-=4.9*q*q; if(p.y<fl) p.y=fl; a=q>0.&&rr.y<.4?1.-smoothstep(.25,.95,q):0.; s=.006+.006*rr.x; hot=1.; }
+      else if(mode>5.5){ float q=max(0.,t-rr.x*3.2); p+=nr*(.03+.16*rr.y)*q; p.y-=1.4*q*q; if(p.y<fl) p.y=fl; a=step(.001,q)*(1.-smoothstep(2.2,4.2,q)); s=.006+.010*rr.z; }
       else { float q=max(0.,t-rr.x*spr); vec3 w=vec3(sin(q*1.6+rr.y*40.),0.,cos(q*1.3+rr.z*40.))*.16*q; p+=nr*(.12+.35*rr.y)*q+vec3(0.,(.10+.42*rr.z)*q,0.)+w; a=(1.-smoothstep(1.6,4.6,q))*step(.001,q); s=.008+.010*rr.y; hot=1.; }
       vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=a>0.?projectionMatrix*m:vec4(2.,2.,2.,1.); gl_PointSize=clamp(h*s*1.8/max(-m.z,.1),1.,22.); }`,
     fragmentShader: 'uniform vec3 col; varying float a,hot; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; vec3 c=hot>.5?col*(1.+2.2*smoothstep(.3,0.,d)):col*(.35+.9*smoothstep(.42,.05,length(gl_PointCoord-vec2(.38,.34)))); gl_FragColor=vec4(c,a*smoothstep(.5,hot>.5?.05:.38,d)); }' })); pts.frustumCulled = false; pts.renderOrder = 4; extra.add(pts);
@@ -53,29 +73,59 @@ window.buildGenso = (K, bell, BY) => {
   const pool = new T.Mesh(new T.CircleGeometry(1.5, 72), pm); pool.rotation.x = -PI / 2; pool.position.y = -BY + .034; pool.receiveShadow = true; pool.visible = false; extra.add(pool);
   const lamp = new T.PointLight(0xffffff, 0, 5.5, 1.8); lamp.position.set(0, .62, 0);
 
-  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, dec = 0, decTo = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
-  const TOP = BY + 1.72, setP = (s, e, off) => { u['uCol' + s].value.set(e ? e.color : '#888'); u['uP' + s].value.set(e?.metal ?? 1, e?.rough ?? .3, e && e.state !== 'gas' && !off ? 1 : 0, e?.state === 'liquid' ? 1 : 0); u['uK' + s].value = e?.state === 'gas' && !off ? 1 : 0; };
-  const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = 0; if (!b) cur = null; busy = .2; };
-  const set = (e, d = .7) => {                                 // 次の元素へ。下から上へ入れ替わる
-    const vanished = gone || melt >= 0; setP('A', cur || e, vanished || !cur); u.uDecA.value = u.uDecB.value; u.uDecB.value = 0; if (u.uDecA.value > .9) u.uPA.value.z = 0;
+  /* ── 対策の道具: 鋼の輪、撞木の布、梁の補強 ── */
+  const steel = std({ name: '鋼', color: 0x8d939b, metalness: .95, roughness: .32 }), hoops = [.265, .655, 1.112].map(y => { const p = bell.userData.surf(0, y, .012), m = new T.Mesh(new T.TorusGeometry(Math.hypot(p.x, p.z), .0095, 10, 120), steel); m.rotation.x = PI / 2; m.scale.z = 2.2; m.position.y = p.y; m.castShadow = true; m.visible = false; m.name = '締め輪'; extra.add(m); return m; });
+  const wrap = new T.Mesh(new T.CylinderGeometry(.116, .112, .17, 40, 1), std({ name: '布', color: 0xd9d2c0, roughness: .95 })); wrap.rotation.z = PI / 2; wrap.position.set(.742, 1.125, 0); wrap.castShadow = true; wrap.visible = false; wrap.name = '撞木の布';
+  const brace = new T.Group(); brace.name = '梁の補強'; brace.visible = false; for (const e of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.022, .30, 3.0), steel); m.position.set(e * .19, 2.665, 0); m.castShadow = true; brace.add(m); }
+
+  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, meltIn = 0, dec = 0, decTo = 0, decK = 2.6, sk = 0, skTo = 0, brk = -1, drop = 0, dropV = -1, sq = 0, sqTo = 0, hot = 0, hotTo = 0, flash = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
+  const Y0 = bell.position.y, DROP = BY - .035, TOP = BY + 1.72, hotC = C('#000'), lampC = C('#fff');
+  const setP = (s, e, off) => { const there = e && !off, body = there && (e.state === 'liquid' || e.state === 'solid' && !e.ice && !e.glass); u['uCol' + s].value.set(e ? e.color : '#888'); u['uP' + s].value.set(e?.metal ?? 1, e?.rough ?? .3, body ? 1 : 0, e?.state === 'liquid' ? 1 : 0); u['uK' + s].value = !there ? 0 : e.state === 'gas' ? .45 : e.ice ? 2 : e.glass ? 1 : e.shell ? 3 : 0; };
+  const pour = () => { melt = 0; meltIn = 0; pu.mode.value = 1; pu.t.value = 0; pu.col.value.set(cur.color); pm.color.set(cur.color); pm.metalness = cur.metal; pm.emissive.set(cur.hot ? C('#000').setRGB(...cur.hot) : '#000'); pm.emissiveIntensity = 1.2; du.uR.value = 0; pool.visible = true; busy = 4; };
+  const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = 0; if (!b) { cur = null; wrap.visible = brace.visible = false; bell.position.y = Y0; drop = 0; dropV = -1; } busy = .2; };
+  const set = (e, d = .7) => {                                 // 次の鐘へ。下から上へ入れ替わる。e は fate.js の raw か fixed
+    const vanished = gone || melt >= 0 || dropV >= 0 || drop > 0; setP('A', cur || e, vanished || !cur); u.uDecA.value = u.uDecB.value; u.uDecB.value = 0; if (u.uDecA.value > .9) u.uPA.value.z = 0;
+    u.uBrkA.value.copy(u.uBrkB.value); u.uBrkB.value.set(0, 0); u.uStA.value.copy(u.uStB.value); u.uSk.value.set(u.uSk.value.y, 0, u.uSk.value.w, .85); brk = -1; drop = 0; dropV = -1; sq = sqTo = 0; meltIn = 0; decK = 2.6; flash = 0;
     setP('B', e); cur = e; u.uMelt.value = 0; melt = -1; gone = false; dec = decTo = 0; hit = 99; cutT = 0; cutD = max(.05, d); u.uCut.value = 0; busy = d + .2;
-    u.uGlow.value.set(e.glow || (e.half ? '#9fd0ff' : '#000')); I = 0; pu.mode.value = e.half ? 2 : 0; pu.col.value.set(e.half ? '#a9d4ff' : '#fff'); pa = e.half ? min(.30, max(.012, .34 - e.logHalf * .019)) : 0; };
-  const strike = v => {
-    cutT = cutD; hit = 0; busy = .5; if (!cur) return;
-    if (cur.state === 'liquid') { melt = 0; pu.mode.value = 1; pu.t.value = 0; pu.col.value.set(cur.color); pm.color.set(cur.color); pm.metalness = cur.metal; du.uR.value = 0; pool.visible = true; busy = 4; }
-    if (cur.vanish) { const k = (1.2 - cur.logHalf) / 4.36; goneK = 2.2 * 11 ** k; decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.spr.value = 2.2 / goneK; pu.col.value.set(cur.glow || '#ffd9a0').lerp(C('#bcd4ff'), cur.glow ? 0 : k); u.uGlow.value.set(cur.glow || '#ffb765').lerp(C('#9cc0ff'), cur.glow ? 0 : k); gone = true; busy = 3; }   // 半減期が短いほど速く消える
-    else if (cur.half && cur.state === 'solid') { decTo = min(.50, max(.13, .56 - cur.logHalf * .024)); busy = 2; }          // 半減期が短いほど大きく欠ける
+    sk = skTo = e.ice ? 0 : e.frost || 0; u.uSk.value.y = sk; if (sk) { u.uSk.value.w = .6; u.uStB.value.set('#e6eef6'); } else u.uStB.value.set(e.tint || '#000');
+    hot = 0; hotTo = e.hot && e.fx !== 'crit' ? min(.85, e.hotK) : 0; hotC.setRGB(...(e.hot || [0, 0, 0]));
+    u.uGlow.value.set(e.glow || (e.half ? '#9fd0ff' : '#000')); I = 0; const steam = e.hot && e.fx !== 'crit'; pu.mode.value = steam ? 4 : e.half ? 2 : 0; pu.soft.value = steam ? 1 : 0; pu.col.value.set(steam ? '#dfe6ee' : e.half ? '#a9d4ff' : '#fff'); pa = steam ? .22 : e.half ? min(.30, max(.012, .34 - e.logHalf * .019)) : 0; };
+  const burst = (mode, col, soft = 0) => { pu.mode.value = mode; pu.t.value = 0; pu.col.value.set(col); pu.soft.value = soft; };
+  const strike = () => {
+    cutT = cutD; hit = 0; busy = .5; if (!cur) return; const x = cur.fx, tint = cur.tint || '#888';
+    if (x === 'flow') pour(); else if (x === 'thaw') meltIn = 1.5; else if (x === 'melt') meltIn = .5;
+    else if (x === 'scatter') { gone = true; goneK = 0; burst(3, cur.glow); pu.spr.value = .9; busy = 1; }
+    else if (x === 'shatter' || x === 'chip') { brk = 0; u.uBrkB.value.set(1e-3, x === 'chip' ? .42 : 1); busy = 2.4; if (cur.Z === 53) burst(3, tint); else if (cur.Z === 15) burst(5, tint); else if (x === 'shatter' || cur.Z === 6) burst(6, cur.color); pu.spr.value = 2.4; }
+    else if (x === 'tear') { dropV = 0; busy = 2; }
+    else if (x === 'creep') { sqTo = -1; busy = 4; }
+    else if (x === 'heavy') { dropV = -1; drop = 0; sqTo = 0; busy = 1; }
+    else if (x === 'tarnish') { skTo = cur.amt; busy = .5; }
+    else if (x === 'bubble') { skTo = cur.amt; burst(4, '#e8eef4', 1); pa = .16; }
+    else if (x === 'spark') { skTo = cur.amt; burst(5, '#ffb24a'); }
+    else if (x === 'crumble' || x === 'dust') { skTo = .95; decTo = cur.amt; decK = .8; u.uGlow.value.set('#000'); burst(6, tint); busy = 4.5; }
+    else if (x === 'crit') { flash = 1; hotTo = 1; lampC.set('#5aa0ff'); burst(4, '#8fc4ff', 0); pa = .10; }
+    else if (x === 'evap') { goneK = 11; decTo = 1.1; burst(3, '#ffd9a0'); pu.spr.value = .35; u.uGlow.value.set('#ffc98a'); hotC.setRGB(1, .8, .5); hotTo = 2; gone = true; busy = 3; }
+    else if (cur.vanish) { const k = (1.2 - cur.logHalf) / 4.36; goneK = 2.2 * 11 ** k; decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.spr.value = 2.2 / goneK; pu.col.value.set(cur.glow || '#ffd9a0').lerp(C('#bcd4ff'), cur.glow ? 0 : k); u.uGlow.value.set(cur.glow || '#ffb765').lerp(C('#9cc0ff'), cur.glow ? 0 : k); gone = true; busy = 3; }   // 半減期が短いほど速く消える
+    else if (x === 'decay') { decTo = min(.50, max(.13, .56 - cur.logHalf * .024)); busy = 2; }          // 半減期が短いほど大きく欠ける
   };
   const update = (dt, now, hpx) => {
-    if (!active) return false; u.uT.value = pu.now.value = now; pu.h.value = hpx; pu.t.value += dt; hit += dt; busy -= dt;
+    if (!active) return false; bell.updateWorldMatrix(true, false); u.uBI.value.copy(bell.matrixWorld).invert(); u.uBI.value.elements[13] += BY; u.uT.value = pu.now.value = now; pu.h.value = hpx; pu.t.value += dt; hit += dt; busy -= dt;
     if (cutT < cutD) { cutT += dt; const k = min(1, cutT / cutD); u.uCut.value = k >= 1 ? 9 : BY - .1 + (TOP - BY + .2) * k; } else u.uCut.value = 9;
+    if (meltIn > 0 && (meltIn -= dt) <= 0) pour();
+    if (brk >= 0) { brk += dt; u.uBrkB.value.x = brk; }
+    if (dropV >= 0 && hit > .45 && drop < DROP) { dropV += 9.81 * dt; drop = min(DROP, drop + dropV * dt); if (drop >= DROP) { sqTo = 1; busy = 2; burst(4, cur.tint, 0); pa = .55; onThud?.(cur); } }
+    bell.position.y = Y0 - drop; u.uFl.value = .035 + drop; pu.fl.value = -BY + .045 + drop;
+    if (sq !== sqTo) { sq += (sqTo - sq) * (1 - Math.exp(-dt * (sqTo > 0 ? 9 : .9))); if (abs(sq - sqTo) < .002) sq = sqTo; } u.uSq.value = sq;
+    sk += (skTo - sk) * (1 - Math.exp(-dt * .9)); u.uSk.value.y = sk; hot += (hotTo - hot) * (1 - Math.exp(-dt * (gone ? 9 : 1.4))); u.uHot.value.copy(hotC).multiplyScalar(hot * .95);
+    hoops.forEach(m => m.visible = !!cur?.hoop && u.uCut.value > BY + m.position.y); wrap.visible = !!cur?.hoop; brace.visible = !!cur?.beam;
     if (melt >= 0) { melt += dt; u.uMelt.value = melt + 1e-3; if (melt > 2.8) u.uPB.value.z = 0; const k = min(1, max(0, (melt - .35) / 1.9)); du.uR.value = 1.42 * (1 - (1 - k) ** 2.2); du.uS.value = Math.exp(-max(0, melt - .6) * .9); }
     else if (pool.visible) { du.uR.value -= dt * 1.6; if (du.uR.value <= 0) pool.visible = false; }
-    if (decTo) { dec += (decTo - dec) * (1 - Math.exp(-dt * (gone ? goneK : 2.6))); if (gone && dec > 1) u.uPB.value.z = 0; u.uDecB.value = dec; }
-    const gas = cur?.state === 'gas'; I += ((gas ? 1 : 0) - I) * (1 - Math.exp(-dt * 5)); u.uI.value = I * (.92 + .08 * sin(now * 23) * sin(now * 7.3)) * (1 + 2.0 * Math.exp(-hit * 3.2));
-    pu.rate.value = pa * (1 + 2.5 * Math.exp(-hit * 1.6)) * (cutT >= cutD ? 1 : 0); pts.visible = pu.mode.value > 0; plasma.visible = I > .01; for (const g of glass) g.visible = u.uKA.value + u.uKB.value > 0;
-    if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.copy(u.uGlow.value); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else lamp.intensity *= Math.exp(-dt * 6);
-    return busy > 0 || cur?.state === 'liquid' && melt >= 0 && melt < 3; };
+    if (decTo) { dec += (decTo - dec) * (1 - Math.exp(-dt * (gone ? goneK : decK))); if (gone && dec > 1) u.uPB.value.z = 0; u.uDecB.value = dec; }
+    const gas = !!cur && (cur.state === 'gas' || cur.ice || cur.glass), lost = gas && gone; I += ((gas && !lost ? 1 : 0) - I) * (1 - Math.exp(-dt * (lost ? 3.2 : 5))); u.uI.value = I * (.92 + .08 * sin(now * 23) * sin(now * 7.3)) * (1 + 2.0 * Math.exp(-hit * 3.2));
+    pu.rate.value = pa * (pu.mode.value === 4 ? 1 : 1 + 2.5 * Math.exp(-hit * 1.6)) * (cutT >= cutD ? 1 : 0); pts.visible = pu.mode.value > 0; plasma.visible = I > .01; for (const g of glass) g.visible = u.uKA.value + u.uKB.value > 0;
+    if (flash) { lamp.color.copy(lampC); lamp.intensity = 60 * Math.exp(-hit * 1.6) + 5; } else if (gas) { lamp.color.set(cur.glow); lamp.intensity = u.uI.value * 5.5; } else if (gone) { lamp.color.copy(u.uGlow.value); lamp.intensity = 9 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05 || dropV >= 0 && drop >= DROP) { lamp.color.set(hot > .05 ? '#ff7a3a' : cur.tint); lamp.intensity = hot > .05 ? hot * 7 : 10 * (.8 + .2 * sin(now * 19) * sin(now * 11)); } else lamp.intensity *= Math.exp(-dt * 6);
+    return busy > 0 || melt >= 0 && melt < 3; };
+  let onThud = null;
   extra.add(lamp); bell.add(extra);
-  return { enable, set, strike, update, lamp, get gone() { return gone; }, u };
+  return { enable, set, strike, update, lamp, wrap, brace, set onThud(f) { onThud = f; }, get mass() { return !cur || gone || melt >= 0 || dropV >= 0 || brk >= 0 && u.uBrkB.value.y > .99 ? 0 : cur.mass; }, get gone() { return gone; }, u };
 };
