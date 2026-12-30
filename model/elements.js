@@ -58,6 +58,6 @@ window.ELEMENTS = (() => {
   return E;
 })();
 
-// 元素 → 合成音の指定。ex: 音の差を誇張するか
-window.elementTone = (e, ex) => e.state !== 'solid' ? { kind: e.state, tick: e.logHalf } : {
-  kind: 'bell', f: 220 * e.ratio ** (ex ? 1.3 : 1), dec: e.dec * .40, bright: e.bright, tick: e.logHalf, cut: e.vanish ? .1 + .8 * (e.logHalf + 3.2) / 4.4 : 0, loud: Math.min(1.7, Math.max(.6, e.ratio ** -.35)) };
+// 元素 → 合成音の指定。高さは銅（220Hz）との比
+window.elementTone = e => e.state !== 'solid' ? { kind: e.state, tick: e.logHalf } : {
+  kind: 'bell', f: 220 * e.ratio, dec: e.dec * .40, bright: e.bright, tick: e.logHalf, cut: e.vanish ? .1 + .8 * (e.logHalf + 3.2) / 4.4 : 0, loud: Math.min(1.7, Math.max(.6, e.ratio ** -.35)) };
