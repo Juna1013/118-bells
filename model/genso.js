@@ -67,6 +67,19 @@ window.buildGenso = (K, bell, BY) => {
       a*=fade; vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=a>0.?projectionMatrix*m:vec4(2.,2.,2.,1.); gl_PointSize=clamp(h*s*1.8/max(-m.z,.1),1.,22.); }`,
     fragmentShader: 'uniform vec3 col; varying float a,hot; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; vec3 c=hot>.5?col*(1.+2.2*smoothstep(.3,0.,d)):col*(.35+.9*smoothstep(.42,.05,length(gl_PointCoord-vec2(.38,.34)))); gl_FragColor=vec4(c,a*smoothstep(.5,hot>.5?.05:.38,d)); }' })); pts.frustumCulled = false; pts.renderOrder = 4; extra.add(pts);
 
+  /* ── 炎と煙。大きなやわらかい粒を重ねる ── */
+  const fu = { now: pu.now, h: pu.h, k: { value: 0 }, sq: u.uSq, col: { value: C('#fff') } }, flame = (n, smk) => {
+    const g = new T.BufferGeometry(); for (const [k, a] of [['position', sp], ['nr', sn], ['rr', sr]]) g.setAttribute(k, new T.BufferAttribute(a.subarray(0, n * 3), 3));
+    const m = new T.Points(g, new T.ShaderMaterial({ uniforms: { ...fu, smk: { value: smk } }, transparent: true, depthWrite: false, blending: smk ? T.NormalBlending : T.AdditiveBlending, vertexShader: `attribute vec3 nr,rr; uniform float now,h,k,sq,smk; varying float a,f,sd;
+      void main(){ sd=rr.x*50.; f=fract(now*mix(.95+.8*rr.y,.26+.16*rr.y,smk)+rr.x*9.7); vec3 p=position; float q=max(sq,0.); p.xz*=1.+.22*q*(1.-smoothstep(0.,1.2,p.y)); p.y*=1.-.32*q;
+        p+=nr*(.02+.05*f); p.xz*=1.-.50*f*smoothstep(.1,1.3,p.y+f); p.y+=f*mix(.40+.85*rr.z,1.4+.8*rr.z,smk)*(.55+.45*min(k,1.6)); p.x+=sin(now*3.1+sd+f*4.)*mix(.05,.16,smk)*f; p.z+=cos(now*2.7+sd*1.3+f*4.)*mix(.05,.16,smk)*f;
+        a=step(fract(rr.x*13.7),k*.95)*smoothstep(0.,mix(.14,.25,smk),f)*pow(1.-f,mix(1.1,1.5,smk)); float s=mix(.56*(1.-.42*f)*(.60+.65*rr.y),.26+.60*f,smk);
+        vec4 m=modelViewMatrix*vec4(p,1.); gl_Position=a>0.?projectionMatrix*m:vec4(2.,2.,2.,1.); gl_PointSize=clamp(h*s*1.8/max(-m.z,.1),1.,420.); }`,
+      fragmentShader: `uniform vec3 col; uniform float now,smk; varying float a,f,sd; float hs(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float ns(vec2 x){ vec2 i=floor(x),g=fract(x); g=g*g*(3.-2.*g); return mix(mix(hs(i),hs(i+vec2(1,0)),g.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),g.x),g.y); }
+      void main(){ vec2 q=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y); float n=ns(gl_PointCoord*3.4+vec2(sd,now*2.6+sd))*.65+ns(gl_PointCoord*7.+vec2(sd*2.,now*4.))*.35;
+        if(smk>.5){ float e=smoothstep(.5,.12,length(q)+(n-.5)*.28); gl_FragColor=vec4(mix(vec3(.19,.20,.24),col*.55,.55*(1.-f)*(1.-f)),a*e*.17); return; }
+        float d=length(vec2(q.x*(2.1+2.6*max(q.y+.16,0.)),q.y*.98)), e=smoothstep(.47,.04,d+(n-.5)*(.22+.30*f)); gl_FragColor=vec4(col*(.45+1.25*e)+vec3(1.,.93,.86)*.22*e*e*e*(1.-f),a*e*.30); }` })); m.frustumCulled = false; m.renderOrder = smk ? 5 : 6; m.visible = false; extra.add(m); return m; }, fires = [flame(80, 1), flame(260, 0)];
+
   /* ── 床にたまる液体 ── */
   const du = { uR: { value: 0 }, uS: { value: 0 } }, pm = std({ name: '液だまり', roughness: .05, metalness: 1, transparent: true });
   pm.onBeforeCompile = s => { Object.assign(s.uniforms, du, { uT: u.uT }); s.vertexShader = 'varying vec2 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP=position.xy;'); s.fragmentShader = 'uniform float uR,uS,uT; varying vec2 vP;\n' + s.fragmentShader.replace('#include <normal_fragment_maps>', `
@@ -79,17 +92,18 @@ window.buildGenso = (K, bell, BY) => {
   const wrap = new T.Mesh(new T.CylinderGeometry(.116, .112, .17, 40, 1), std({ name: '布', color: 0xd9d2c0, roughness: .95 })); wrap.rotation.z = PI / 2; wrap.position.set(.742, 1.125, 0); wrap.castShadow = true; wrap.visible = false; wrap.name = '撞木の布';
   const brace = new T.Group(); brace.name = '梁の補強'; brace.visible = false; for (const e of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.022, .30, 3.0), steel); m.position.set(e * .19, 2.665, 0); m.castShadow = true; brace.add(m); }
 
-  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, meltIn = 0, dec = 0, decTo = 0, decK = 2.6, sk = 0, skTo = 0, brk = -1, drop = 0, cs = 1, rw = null, lampI = 0, pend = null, dropV = -1, sq = 0, sqTo = 0, hot = 0, hotTo = 0, flash = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
-  const Y0 = bell.position.y, DROP = BY - .035, TOP = BY + 1.72, hotC = C('#000'), lampC = C('#fff'), feedC = C('#fff'), lc = C('#fff'), G = u.uGlow.value, glowT = C('#000');
+  let cur = null, active = false, cutT = 9, cutD = .7, hit = 99, melt = -1, meltIn = 0, dec = 0, decTo = 0, decK = 2.6, sk = 0, skTo = 0, brk = -1, drop = 0, cs = 1, rw = null, lampI = 0, pend = null, fire = 0, fireTo = 0, lit = false, age = 0, surge = 0, dropV = -1, sq = 0, sqTo = 0, hot = 0, hotTo = 0, flash = 0, pa = 0, busy = 0, gone = false, goneK = 2.2, I = 0;
+  const Y0 = bell.position.y, DROP = BY - .035, TOP = BY + 1.72, hotC = C('#000'), lampC = C('#fff'), feedC = C('#fff'), lc = C('#fff'), G = u.uGlow.value, glowT = C('#000'), fireC = C('#fff');
   const setP = (s, e, off) => { const there = e && !off, body = there && (e.state === 'liquid' || e.state === 'solid' && !e.ice && !e.glass); u['uCol' + s].value.set(e ? e.color : '#888'); u['uP' + s].value.set(e?.metal ?? 1, e?.rough ?? .3, body ? 1 : 0, e?.state === 'liquid' ? 1 : 0); u['uK' + s].value = !there ? 0 : e.state === 'gas' ? .45 : e.ice ? 2 : e.glass ? 1 : e.shell ? 3 : 0; };
   const pour = () => { melt = 0; meltIn = 0; pu.mode.value = 1; pu.t.value = 0; pu.col.value.set(cur.color); pm.color.set(cur.color); pm.metalness = cur.metal; pm.emissive.set(cur.hot ? C('#000').setRGB(...cur.hot) : '#000'); pm.emissiveIntensity = 1.2; du.uR.value = 0; pool.visible = true; busy = 4; };
-  const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = lampI = 0; u.uMelt.value = u.uSq.value = sq = sqTo = 0; melt = brk = -1; gone = false; rw = pend = null; u.uBrk.value.set(0, 0, .19, 1); pool.visible = false; pu.mode.value = 0; if (!b) { cur = null; wrap.visible = brace.visible = false; bell.position.y = Y0; drop = 0; dropV = -1; } busy = .2; };
+  const enable = b => { active = b; extra.visible = b; src.forEach((o, i) => { o.material = b ? mats.get(old[i]) : old[i]; o.customDepthMaterial = b ? depth : undefined; }); lamp.intensity = lampI = 0; u.uMelt.value = u.uSq.value = sq = sqTo = fire = fireTo = surge = 0; melt = brk = -1; lit = gone = false; rw = pend = null; u.uBrk.value.set(0, 0, .19, 1); pool.visible = false; pu.mode.value = 0; if (!b) { cur = null; wrap.visible = brace.visible = false; bell.position.y = Y0; drop = 0; dropV = -1; } busy = .2; };
   const apply = p => { pu.mode.value = p.mode; pu.soft.value = p.soft; pu.col.value.copy(p.col); pa = p.pa; };
   const rewound = () => { if (!rw) return; if (rw.melt) { u.uMelt.value = 0; pool.visible = false; } if (rw.brk) u.uBrk.value.set(0, 0, .19, 1); sq = drop = 0; rw = null; };
+  const ignite = () => { lit = true; const b = cur.burn; if (fire < .05) fu.col.value.set(b.c); fireC.set(b.c); fireTo = b.k; if (cur.fx !== 'evap') { skTo = max(skTo, .8); decTo = b.eat; decK = .10; } glowT.copy(fireC); G.copy(fireC); onFire?.(b.k); };
   // 次の鐘へ。砕けたかけら、落ちた鐘、流れた液体は、来た道をたどって元の形に戻り、そのあいだに下から上へ次の素材に変わる。e は fate.js の raw か fixed
   const set = (e, d = .7) => {
     const back = { melt: min(2, u.uMelt.value), brk: u.uBrk.value.y > 0 ? min(1.1, u.uBrk.value.x) : 0, sq, drop, R: pool.visible ? du.uR.value : 0 }; rw = back.melt || back.brk || sq || drop || back.R ? back : null; prev = cur; setP('A', cur || e, gone || !cur); u.uDecA.value = u.uDecB.value; u.uDecB.value = 0; if (u.uDecA.value > .9) u.uPA.value.z = 0;
-    u.uStA.value.copy(u.uStB.value); u.uSk.value.set(u.uSk.value.y, 0, u.uSk.value.w, .85); brk = -1; dropV = -1; sqTo = 0; meltIn = 0; cs = 1; decK = 2.6; flash = 0;
+    u.uStA.value.copy(u.uStB.value); u.uSk.value.set(u.uSk.value.y, 0, u.uSk.value.w, .85); brk = -1; dropV = -1; sqTo = 0; meltIn = 0; cs = 1; fireTo = 0; lit = false; age = 0; decK = 2.6; flash = 0;
     setP('B', e); cur = e; melt = -1; gone = false; dec = decTo = 0; hit = 99; cutT = 0; cutD = max(.05, d); u.uCut.value = 0; busy = d + .2;
     sk = skTo = e.ice ? 0 : e.frost || 0; u.uSk.value.y = sk; if (sk) { u.uSk.value.w = .6; u.uStB.value.set('#e6eef6'); } else u.uStB.value.set(e.tint || '#000');
     u.uHotA.value.copy(u.uHot.value); hot = 0; hotTo = e.hot && e.fx !== 'crit' ? min(.85, e.hotK) : 0; hotC.setRGB(...(e.hot || [0, 0, 0]));
@@ -98,19 +112,20 @@ window.buildGenso = (K, bell, BY) => {
     if (pu.mode.value) pend = p; else { apply(p); pu.fade.value = 0; } };
   const burst = (mode, col, soft = 0) => { pend = null; pu.fade.value = 1; pu.mode.value = mode; pu.t.value = 0; pu.col.value.set(col); pu.soft.value = soft; };
   const strike = (power = 1) => {                              // power: 撞く勢い。1 が軽く押したとき
-    cutT = cutD; hit = 0; busy = .5; rewound(); if (!cur) return; if (pend) { apply(pend); pend = null; } pu.fade.value = 1; G.copy(glowT); const x = cur.fx, tint = cur.tint || '#888';
+    cutT = cutD; hit = 0; busy = .5; rewound(); if (!cur) return; if (pend) { apply(pend); pend = null; } pu.fade.value = 1; G.copy(glowT); if (cur.burn) { surge = 1; if (lit) onFire?.(.5); else ignite(); } const x = cur.fx, tint = cur.tint || '#888';
     if (x === 'flow') pour(); else if (x === 'thaw') meltIn = 1.5; else if (x === 'melt') meltIn = .5;
     else if (x === 'scatter') { gone = true; goneK = 0; burst(3, cur.glow); pu.spr.value = .9; busy = 1; }
     else if (x === 'shatter' || x === 'chip') { const b = cur.brk; brk = 0; u.uBrk.value.set(1e-3, b.part > .99 ? 1 : min(.92, b.part * min(1.2, max(.8, power))), b.s, min(2.2, b.v * min(1.25, max(.75, power)))); busy = 2.4; if (cur.Z === 53) burst(3, tint); else if (cur.Z === 15) burst(5, tint); else if (x === 'shatter' || cur.Z === 6) burst(6, cur.color); pu.spr.value = 2.4; }
     else if (x === 'tear') { dropV = 0; busy = 2; }
     else if (x === 'creep') { sqTo = -cur.sag; busy = 4; }
     else if (x === 'heavy') { dropV = -1; drop = 0; sqTo = 0; busy = 1; }
+    else if (x === 'burn') { burst(5, cur.burn.c); }
     else if (x === 'tarnish') { skTo = cur.amt; busy = .5; }
     else if (x === 'bubble') { skTo = cur.amt; burst(4, '#e8eef4', 1); pa = .16; }
     else if (x === 'spark') { skTo = cur.amt; burst(5, '#ffb24a'); }
     else if (x === 'crumble' || x === 'dust') { skTo = .95; decTo = cur.amt; decK = .35 + cur.amt * 1.6; u.uGlow.value.set('#000'); burst(6, tint); busy = 4.5; }
     else if (x === 'crit') { flash = 1; hotTo = 1; lampC.set('#5aa0ff'); burst(4, '#8fc4ff', 0); pa = .10; }
-    else if (x === 'evap') { goneK = 11; decTo = 1.1; burst(3, '#ffd9a0'); pu.spr.value = .35; u.uGlow.value.set('#ffc98a'); hotC.setRGB(1, .8, .5); hotTo = 2; gone = true; busy = 3; }
+    else if (x === 'evap') { goneK = 11; decTo = 1.1; burst(3, '#ffd9a0'); pu.spr.value = .35; u.uGlow.value.set('#ffc98a'); hotC.setRGB(1, .8, .5); hotTo = 2; gone = true; busy = 3; if (cur.burn) { fireTo = 0; surge = 1.6; } }
     else if (cur.vanish) { const k = (1.2 - cur.logHalf) / 4.36; goneK = 2.2 * 11 ** k; decTo = 1.1; pu.mode.value = 3; pu.t.value = 0; pu.spr.value = 2.2 / goneK; pu.col.value.set(cur.glow || '#ffd9a0').lerp(C('#bcd4ff'), cur.glow ? 0 : k); u.uGlow.value.set(cur.glow || '#ffb765').lerp(C('#9cc0ff'), cur.glow ? 0 : k); gone = true; busy = 3; }   // 半減期が短いほど速く消える
     else if (x === 'decay') { decTo = min(.50, max(.13, .56 - cur.logHalf * .024)); busy = 2; }          // 半減期が短いほど大きく欠ける
     glowT.copy(G);
@@ -120,10 +135,11 @@ window.buildGenso = (K, bell, BY) => {
     if (cutT < cutD) { cutT += dt * cs; const k = min(1, cutT / cutD), f = 1 - k * k * (3 - 2 * k); if (rw) { if (rw.melt) u.uMelt.value = rw.melt * f + 1e-3; if (rw.brk) u.uBrk.value.x = rw.brk * f; if (rw.R) { du.uR.value = rw.R * f; du.uS.value = .6; } sq = rw.sq * f; drop = rw.drop * f; if (k >= 1) rewound(); } u.uCut.value = k >= 1 ? 9 : BY - .1 + (TOP - BY + .2) * k; } else u.uCut.value = 9;
     if (meltIn > 0 && (meltIn -= dt) <= 0) pour();
     if (brk >= 0) { brk += dt; u.uBrk.value.x = brk; }
-    if (dropV >= 0 && hit > cur.tearAt && drop < DROP) { dropV += 9.81 * dt; drop = min(DROP, drop + dropV * dt); if (drop >= DROP) { sqTo = cur.flat; busy = 2; burst(4, cur.tint, 0); pa = .55; onThud?.(cur); } }
+    if (dropV >= 0 && hit > cur.tearAt && drop < DROP) { dropV += 9.81 * dt; drop = min(DROP, drop + dropV * dt); if (drop >= DROP) { sqTo = cur.flat; busy = 2; surge = 1.5; burst(4, cur.burn.c, 0); pa = .3; onThud?.(cur); } }
     bell.position.y = Y0 - drop; u.uFl.value = .035 + drop; pu.fl.value = -BY + .045 + drop;
     if (!rw && sq !== sqTo) { sq += (sqTo - sq) * (1 - Math.exp(-dt * (sqTo > 0 ? 9 : .9))); if (abs(sq - sqTo) < .002) sq = sqTo; } u.uSq.value = sq;
     sk += (skTo - sk) * (1 - Math.exp(-dt * .9)); u.uSk.value.y = sk; hot += (hotTo - hot) * (1 - Math.exp(-dt * (gone ? 9 : 1.4))); u.uHot.value.copy(hotC).multiplyScalar(hot * .95); u.uHotA.value.multiplyScalar(Math.exp(-dt * 3)); G.lerp(glowT, 1 - Math.exp(-dt * 7));
+    if (cur?.burn && !lit && !gone && cutT >= cutD && (age += dt) > cur.burn.at) ignite(); surge *= Math.exp(-dt * 1.3); fire += (fireTo - fire) * (1 - Math.exp(-dt * (fireTo > fire ? 2 + 5 * fireTo : 3.2))); fu.k.value = fire * (1 + .7 * surge) + (cur?.fx === 'evap' ? .5 * surge * (gone ? 1 : 0) : 0); fu.col.value.lerp(fireC, 1 - Math.exp(-dt * 6)); fires.forEach(m => m.visible = fu.k.value > .012); if (fire > .05 && (now * 3 | 0) !== ((now - dt) * 3 | 0)) busy = max(busy, .01);
     hoops.forEach(m => m.visible = !!(u.uCut.value > BY + m.position.y ? cur : prev)?.hoop); { const e = 1 - Math.exp(-dt * 9), g = (m, on) => { m.userData.k = (m.userData.k || 0) + ((on ? 1 : 0) - (m.userData.k || 0)) * e; m.visible = m.userData.k > .02; return m.userData.k; }; wrap.scale.setScalar(.8 + .2 * g(wrap, cur?.hoop)); brace.scale.x = .7 + .3 * g(brace, cur?.beam); }
     if (melt >= 0) { melt += dt; u.uMelt.value = melt + 1e-3; if (melt > 2.8) u.uPB.value.z = 0; const k = min(1, max(0, (melt - .35) / 1.9)); du.uR.value = 1.42 * (1 - (1 - k) ** 2.2); du.uS.value = Math.exp(-max(0, melt - .6) * .9); }
     else if (pool.visible && !rw) { du.uR.value -= dt * 1.6; if (du.uR.value <= 0) pool.visible = false; }
@@ -131,10 +147,11 @@ window.buildGenso = (K, bell, BY) => {
     const gas = !!cur && (cur.state === 'gas' || cur.ice || cur.glass), lost = gas && gone; I += ((gas && !lost ? 1 : 0) - I) * (1 - Math.exp(-dt * (lost ? 3.2 : 5))); u.uI.value = I * (.92 + .08 * sin(now * 23) * sin(now * 7.3)) * (1 + 2.0 * Math.exp(-hit * 3.2));
     pu.rate.value = pa * (pu.mode.value === 4 ? 1 : 1 + 2.5 * Math.exp(-hit * 1.6)) * (cutT >= cutD || pend ? 1 : 0); if (pend) { if ((pu.fade.value -= dt * cs / .22) <= 0) { apply(pend); pend = null; pu.fade.value = 0; } } else if (cutT >= cutD) pu.fade.value = min(1, pu.fade.value + dt / .35); pts.visible = pu.mode.value > 0; plasma.visible = I > .01; for (const g of glass) g.visible = u.uKA.value + u.uKB.value > 0;
     let li = 0;                                                // 明かり: つくときはすぐ、消えるときはなだらかに
-    if (flash) { lc.copy(lampC); li = (60 * Math.exp(-hit * 1.6) + 5) * (cur.pow || 1); } else if (cur?.feed) { lc.copy(feedC); li = (1.2 + 26 * Math.exp(-hit * (1.1 + 3 * cur.feed))) * min(1, cutT / cutD); } else if (gas) { lc.set(cur.glow); li = u.uI.value * 5.5; } else if (gone) { lc.copy(G); li = 9 * (cur.pow || 1) ** 2 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05) { lc.set('#ff7a3a'); li = hot * 7; } else if (dropV >= 0 && drop >= DROP) { lc.set(cur.tint); li = 10 * (.8 + .2 * sin(now * 19) * sin(now * 11)); }
+    if (flash) { lc.copy(lampC); li = (60 * Math.exp(-hit * 1.6) + 5) * (cur.pow || 1); } else if (cur?.feed) { lc.copy(feedC); li = (1.2 + 26 * Math.exp(-hit * (1.1 + 3 * cur.feed))) * min(1, cutT / cutD); } else if (gas) { lc.set(cur.glow); li = u.uI.value * 5.5; } else if (gone) { lc.copy(G); li = 9 * (cur.pow || 1) ** 2 * Math.exp(-hit * 1.1) * min(1, hit * 6); } else if (hot > .05) { lc.set('#ff7a3a'); li = hot * 7; }
+    if (fu.k.value > .03) { const k = 17 * min(1.5, fu.k.value) * (.84 + .16 * sin(now * 19) * sin(now * 11.3)); if (k > li) { li = k; lc.copy(fu.col.value); } }
     const e1 = 1 - Math.exp(-dt * 9); lamp.color.lerp(lc, li > lampI ? 1 - Math.exp(-dt * 30) : e1); lampI = li > lampI ? li : lampI + (li - lampI) * e1; lamp.intensity = lampI;
     return busy > 0 || melt >= 0 && melt < 3; };
-  let onThud = null, prev = null;
+  let onThud = null, onFire = null, prev = null;
   extra.add(lamp); bell.add(extra);
-  return { enable, set, strike, update, lamp, wrap, brace, set onThud(f) { onThud = f; }, hurry: s => { const r = cutD - cutT; if (r > s) cs = max(cs, r / max(.03, s)); }, get mass() { return !cur || gone || rw || melt >= 0 || dropV >= 0 || brk >= 0 && u.uBrk.value.y > .99 ? 0 : cur.mass; }, get gone() { return gone; }, u };
+  return { enable, set, strike, update, lamp, wrap, brace, set onThud(f) { onThud = f; }, set onFire(f) { onFire = f; }, hurry: s => { const r = cutD - cutT; if (r > s) cs = max(cs, r / max(.03, s)); }, get mass() { return !cur || gone || rw || melt >= 0 || dropV >= 0 || brk >= 0 && u.uBrk.value.y > .99 ? 0 : cur.mass; }, get gone() { return gone; }, u };
 };
