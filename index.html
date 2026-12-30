@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>除夜の鐘</title>
-<meta name="claude:search" content="大晦日の雪の夜、鐘楼に吊られた梵鐘を細部まで作り込んだ 3D モデル。回して眺め、水素からオガネソンまで118の元素でできた鐘を順に撞き、素材ごとの音と姿の違いを聞き比べる。108打で年が明ける。青銅の鐘に切り替えると、竜頭・乳・撞座など各部の名称と解説も見られる。Joya no kane, a detailed interactive 3D Japanese temple bell (bonsho) you can orbit and ring, recast in each of the 118 chemical elements, or in bronze.">
+<meta name="claude:search" content="大晦日の雪の夜、鐘楼に吊られた梵鐘を細部まで作り込んだ 3D モデル。回して眺め、水素からオガネソンまで118の元素でできた鐘を順に撞き、素材ごとの音と姿の違いを聞き比べる。108打で年が明ける。青銅の鐘にも切り替えられる。Joya no kane, a detailed interactive 3D Japanese temple bell (bonsho) you can orbit and ring, recast in each of the 118 chemical elements, or in bronze.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -15,25 +15,16 @@ h1{position:fixed;left:max(20px,3vw);top:max(18px,3vh);margin:0;writing-mode:ver
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 nav{position:fixed;left:0;bottom:0;right:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 max(16px,3vw) max(18px,3vh);pointer-events:none}
-nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixed;inset:auto 0 0;height:220px;background:linear-gradient(#0b0e1f00,#0b0e1fc0);pointer-events:none}#p,nav,#d,h1,#m{z-index:1}
+nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixed;inset:auto 0 0;height:220px;background:linear-gradient(#0b0e1f00,#0b0e1fc0);pointer-events:none}nav,h1,#m{z-index:1}
 .v{display:flex;flex-wrap:wrap;gap:4px 2px;max-width:560px}
 .v button{min-height:44px;padding:0 13px;border-radius:4px;font-weight:700;font-size:15px;text-shadow:0 1px 8px #0b0e1f,0 0 2px #0b0e1f;white-space:nowrap}
 .v button:hover{background:#ffffff1f}
 .v button[aria-pressed=true]{background:#f3f1ec;color:#14172b;text-shadow:none}
-.v hr{flex-basis:100%;height:0;margin:0;border:0}
 #s{border-radius:50%;position:relative;flex:none;width:148px;height:148px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #s svg{position:absolute;inset:0;width:100%;height:100%}
 #s b{position:absolute;inset:21px;border-radius:50%;background:#c3281f;display:grid;place-content:center;text-align:center;font:800 27px/1.1 "Shippori Mincho B1","Hiragino Mincho ProN",serif;transition:transform .15s}
 #s b small{display:block;font:700 13px/1.5 "Zen Kaku Gothic New",sans-serif;margin-top:2px}
 #s:hover b{background:#d23126}#s.on b{transform:scale(.93)}
-#p{position:fixed;inset:0;pointer-events:none}#p svg{position:absolute;inset:0;width:100%;height:100%}
-#p line{stroke:#f3f1ec;stroke-width:1;opacity:.75}#p circle{fill:#f3f1ec}
-#p button{position:absolute;left:0;top:0;pointer-events:auto;height:32px;padding:0 10px;font:800 16px/32px "Shippori Mincho B1","Hiragino Mincho ProN",serif;background:#f3f1ec;color:#14172b;border-radius:3px;white-space:nowrap}
-#p button::after{content:"";position:absolute;inset:-4px 0}
-#p button[aria-pressed=true]{background:#c3281f;color:#fff}
-#d{position:fixed;right:max(16px,3vw);top:max(18px,3vh);width:min(330px,calc(100vw - 110px));background:#f3f1ec;color:#14172b;padding:14px 18px 16px;border-radius:4px}
-#d h2{margin:0;font:800 24px/1.3 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#d h2 span{font:500 14px "Zen Kaku Gothic New",sans-serif;margin-left:8px}
-#d p{margin:6px 0 0;font-size:15px;line-height:1.7}#d button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:22px}
 [hidden]{display:none!important}
 #e{position:fixed;z-index:1;right:max(16px,3vw);top:max(18px,3vh);width:min(330px,calc(100vw - 110px));background:#f3f1ec;color:#14172b;padding:14px 18px 12px;border-radius:4px}
 #e .h{display:grid;grid-template-columns:76px 1fr;gap:0 14px;align-items:center}
@@ -44,7 +35,7 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 #e .b{display:flex;gap:4px;margin:10px -8px 0}#e .b button{flex:1;min-height:44px;font-weight:700;font-size:15px;border-radius:4px;white-space:nowrap}#e .b button:hover{background:#14172b14}#e button:focus-visible,#t button:focus-visible{outline-color:#c3281f;outline-offset:-3px}
 .g{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px}.g>span{font-size:14px;padding:0 6px 0 13px;min-width:86px;text-shadow:0 1px 8px #0b0e1f,0 0 2px #0b0e1f}
 #w{font-size:14px;margin:0;padding:0 13px 4px;flex:0 1 420px;margin-right:100px;text-shadow:0 1px 8px #0b0e1f,0 0 2px #0b0e1f}#w b{color:#ffd27a}
-.names #e{display:none}.gen #m{text-wrap:balance;max-width:calc(100vw - 2*(min(330px,100vw - 110px) + 5vw))}
+.gen #m{text-wrap:balance;max-width:calc(100vw - 2*(min(330px,100vw - 110px) + 5vw))}
 #t{border:0;padding:20px 22px 18px;border-radius:4px;background:#f3f1ec;color:#14172b;width:min(1120px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px)}#t::backdrop{background:#0b0e1fb0}
 #t header{display:flex;align-items:center;gap:16px;margin-bottom:10px}#t h2{margin:0;flex:1;font:800 24px/1.3 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#t header button{width:44px;height:44px;font-size:22px}
 #tg{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}#tg button{aspect-ratio:1/1.06;border-radius:3px;font:700 clamp(14px,1.6vw,19px)/1.1 "Zen Kaku Gothic New",sans-serif;display:grid;place-content:center;text-align:center;position:relative}
@@ -56,7 +47,7 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 @media(min-width:641px) and (max-width:1240px){.gen #m{left:calc((100vw - 330px - 3vw + 60px)/2);max-width:calc(100vw - 330px - 3vw - 110px);font-size:clamp(20px,2.7vw,32px)}}
 #l{position:fixed;inset:0;background:#0b0e1f;display:grid;place-content:center;text-align:center;transition:opacity 1.1s;z-index:5}
 #l p{margin:0 0 14px;font:500 18px "Shippori Mincho B1","Hiragino Mincho ProN",serif}#l i{display:block;width:220px;height:3px;background:#2a2f4c}#l i::before{content:"";display:block;height:100%;width:var(--w,4%);background:#c3281f;transition:width .3s}
-@media(max-width:640px){nav{flex-direction:column-reverse;align-items:center;gap:8px;padding-bottom:10px}.v{justify-content:center}.v{gap:2px 0}.v button{padding:0 7px;font-size:14px}.names h1{display:none}.gen .v [data-v],.gen .v hr{display:none}.gen h1{font-size:27px;left:12px;top:14px}#e{left:58px;right:10px;top:10px;width:auto;padding:10px 12px 4px}#e .h{grid-template-columns:54px 1fr;gap:0 10px}#e .y{height:54px;font-size:25px}#e h2{font-size:20px}#e>p{margin-top:6px;font-size:14px;line-height:1.5}#e .b{margin-top:2px}.gen nav{gap:2px}.g{justify-content:center}.g>span{min-width:0;padding:0 4px}#w{text-align:center;font-size:12px;line-height:1.45;padding:0 8px;margin:0;flex-basis:100%}#s{width:124px;height:124px}#s b{inset:18px;font-size:23px}.gen #s{width:104px;height:104px}.gen #s b{inset:15px;font-size:20px}.gen #m{top:32vh;max-width:calc(100vw - 40px)}#p button{font-size:14px;padding:0 7px}}
+@media(max-width:640px){nav{flex-direction:column-reverse;align-items:center;gap:8px;padding-bottom:10px}.v{justify-content:center}.v{gap:2px 0}.v button{padding:0 7px;font-size:14px}.gen h1{font-size:27px;left:12px;top:14px}#e{left:58px;right:10px;top:10px;width:auto;padding:10px 12px 4px}#e .h{grid-template-columns:54px 1fr;gap:0 10px}#e .y{height:54px;font-size:25px}#e h2{font-size:20px}#e>p{margin-top:6px;font-size:14px;line-height:1.5}#e .b{margin-top:2px}.gen nav{gap:2px}.g{justify-content:center}.g>span{min-width:0;padding:0 4px}#w{text-align:center;font-size:12px;line-height:1.45;padding:0 8px;margin:0;flex-basis:100%}#s{width:124px;height:124px}#s b{inset:18px;font-size:23px}.gen #s{width:104px;height:104px}.gen #s b{inset:15px;font-size:20px}.gen #m{top:32vh;max-width:calc(100vw - 40px)}}
 @media(max-height:560px){#s{width:112px;height:112px}#s b{inset:16px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -64,8 +55,6 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 <body>
 <canvas id="c" aria-label="雪の夜の鐘楼と梵鐘の3Dモデル。ドラッグで回転、ホイールやピンチで拡大"></canvas>
 <h1>除夜の鐘</h1>
-<div id="p" hidden><svg aria-hidden="true"></svg></div>
-<aside id="d" hidden><h2></h2><p></p><button id="dx" aria-label="解説を閉じる">×</button></aside>
 <aside id="e" aria-label="いまの鐘の元素" hidden><div class="h"><div class="y"></div><h2></h2><p></p></div><p class="o"></p><p class="n"></p><div class="b"><button id="ep" aria-label="前の元素">前へ</button><button id="et">元素を選ぶ</button><button id="en" aria-label="次の元素">次へ</button></div></aside>
 <dialog id="t" aria-labelledby="th"><header><h2 id="th">撞く元素を選ぶ</h2><button id="tx" aria-label="閉じる">×</button></header><div id="tg"></div><p>塗りの色は、鐘にしたときの色。枠だけのものは気体（枠は光の色）、下が丸いものは液体（112番と114番は予想）、赤い点は放射性元素。</p><p>ヤング率と密度: Wikipedia、JARVIS-DFT、Materials Project ほか。36元素の色: refractiveindex.info の実測から計算。</p></dialog>
 <p id="m" role="status"></p>
@@ -111,7 +100,7 @@ const hemi = new T.HemisphereLight(0x56679a, 0x34344a, .5);
 const key = new T.SpotLight(0xffd3a3, 58, 14, .42, .75, 2); key.position.set(3.5, .35, 4.4); key.target.position.set(.1, 1.65, 0); key.castShadow = true; key.shadow.mapSize.setScalar(big ? 2048 : 1024); key.shadow.normalBias = .012; key.shadow.camera.near = .5;
 const rim = new T.SpotLight(0x9fc0ff, 34, 12, .5, .9, 2); rim.position.set(-3.6, 2.6, -3.6); rim.target.position.set(0, 1.4, 0);
 const lamp = new T.PointLight(0xffc48a, 4.2, 6, 2); lamp.position.set(-.75, 3.05, .75);
-const fill = new T.PointLight(0xffc590, 2.4, 5, 2); fill.position.set(1.35, .85, 1.05); const inl = new T.PointLight(0xffc48c, 0, 2.2, 1.6); inl.position.set(.12, .98, .1); scene.add(inl);
+const fill = new T.PointLight(0xffc590, 2.4, 5, 2); fill.position.set(1.35, .85, 1.05);
 scene.add(moon, moon.target, hemi, key, key.target, rim, rim.target, lamp, fill);
 const lan = garden.userData.lights.map((p, i) => { const l = new T.PointLight(i >= 5 ? 0xffc794 : 0xffac66, i >= 5 ? 9 : 4.5, i >= 5 ? 9 : 5, 2); l.position.copy(p); l.userData.b = l.intensity; garden.add(l); return l; });
 { // 環境マップ（青銅の映り込み）: 夜空・提灯・雪明かり
@@ -132,12 +121,11 @@ comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new 
 
 /* ── カメラ ── */
 const ctl = new OrbitControls(cam, R.domElement); Object.assign(ctl, { enableDamping: true, dampingFactor: .07, minDistance: .28, maxDistance: 19, zoomSpeed: .8, rotateSpeed: .7, panSpeed: .6 });
-const views = { // [位置, 注視点, 縦長画面での引き係数]
-  全景: [[2.3, .45, 13.6], [.10, 2.12, 0], .42], 梵鐘: [[1.42, 1.42, 3.50], [.16, 1.52, 0], .12], 竜頭: [[.62, 2.42, .92], [0, 2.15, 0], .45], 撞座: [[1.00, 1.40, .66], [.37, 1.13, .01], .35], 銘文: [[1.06, 1.42, 1.06], [.24, 1.36, .24], .5], 軒下: [[4.1, -.35, 4.0], [.9, 3.35, .75], .9], 屋根: [[6.6, 6.7, 6.6], [.1, 4.35, .1], 1], 鐘の中: [[.30, .06, .62], [.0, 1.10, -.02], .1] };
-let fly = null, cur = '全景', solo = false, naming = false;
+const HOME = [[2.3, .45, 13.6], [.10, 2.12, 0], .42]; let fly = null;   // 全景: 位置, 注視点, 縦長画面での引き係数
 const fit = (p, t, k) => { const a = innerWidth / innerHeight, f = a < 1.35 ? lerp(1, Math.pow(1.35 / a, .92), k) : 1, q = V(...p).sub(V(...t)).multiplyScalar(f).add(V(...t)); if (q.y < -.72) q.y = -.72; return q; };
 const go = (p, t, k = 1, now) => { const a = fit(p, t, k), b = V(...t); if (now || still) { cam.position.copy(a); ctl.target.copy(b); ctl.update(); fly = null; return; } fly = { p0: cam.position.clone(), t0: ctl.target.clone(), a, b, u: 0 }; };
 const inHouse = p => max(abs(p.x), abs(p.z)) < 2.4;
+const home = now => go(...HOME, now);
 ctl.addEventListener('start', () => fly = null);
 
 /* ── 撞木の運動 ── */
@@ -146,10 +134,10 @@ let q = 0, vq = 0, hold = false, want = 0, pull = 0, armed = false, count = 0, h
 const snd = makeSound(), KN = '〇一二三四五六七八九', kan = n => n < 10 ? KN[n] : n < 100 ? (n >= 20 ? KN[n / 10 | 0] : '') + '十' + (n % 10 ? KN[n % 10] : '') : '百' + (n % 100 ? kan(n % 100) : '');
 const MAX = 118, ring = $('s').querySelector('svg'), ringN = n => { ring.innerHTML = Array.from({ length: n }, (_, i) => { const a = i / n * 2 * PI - PI / 2; return `<line x1="${(cos(a) * 61).toFixed(2)}" y1="${(sin(a) * 61).toFixed(2)}" x2="${(cos(a) * 71).toFixed(2)}" y2="${(sin(a) * 71).toFixed(2)}" stroke="#f3f1ec" stroke-width="2.1" opacity=".34"/>`; }).join(''); }; ringN(108);   // 青銅は百八、元素は百十八
 let mt; const say = (t, ms = 6000) => { const m = $('m'); m.textContent = t; m.classList.add('on'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('on'), ms); };
-const EL = window.ELEMENTS; let gen = false, Z = 1, done = false, ex = false, pace = 0, qk = null, queue = 0, genso = null, downAt = 0, dawn = 0, dawnTo = 0, wide = false, vista = false;   // 元素モード
+const EL = window.ELEMENTS; let gen = false, Z = 1, done = false, ex = false, pace = 0, qk = null, queue = 0, genso = null, downAt = 0, dawn = 0, dawnTo = 0;   // 元素モード
 const show = () => { [...ring.children].forEach((l, i) => { l.setAttribute('stroke', i < count ? '#ff5a45' : '#f3f1ec'); l.setAttribute('opacity', i < count ? 1 : .34); }); const c = gen && !done ? 0 : count; $('n').textContent = c ? kan(c) : '撞く'; $('k').textContent = c >= (gen ? MAX : 108) ? '初めに戻る' : c ? '打目' : gen ? EL[Z].name : '長押しで引く'; $('k').style.fontSize = gen && !c && EL[Z].name.length > 6 ? '10px' : ''; };
 const struck = v => { if (gen) return struckG(v); hitT = clock; hitV = clamp(v / 1.9); snd.strike(hitV); count++; show(); if (count === 1) say('第一打'); if (count === 107) say('ここまでが旧年。最後の一打は新年に', 9000); if (count === 108) { say('百八打。あけましておめでとうございます', 16000); setAuto(false); } };
-const press = () => { snd.unlock(); if (gen) { if (qk) { queue = min(queue + 1, 5); return; } if (done) { if (Z === 108 && clock - hitT < 3) return; if (Z === MAX) { goZ(1); return; } goZ(Z + 1); } } else if (count >= 108) { count = 0; show(); return; } if (hold) return; if (solo) setSolo(false); if (cur === '鐘の中') pick('梵鐘'); hold = true; downAt = performance.now(); pull = 0; $('s').classList.add('on'); };
+const press = () => { snd.unlock(); if (gen) { if (qk) { queue = min(queue + 1, 5); return; } if (done) { if (Z === 108 && clock - hitT < 3) return; if (Z === MAX) { goZ(1); return; } goZ(Z + 1); } } else if (count >= 108) { count = 0; show(); return; } if (hold) return; hold = true; downAt = performance.now(); pull = 0; $('s').classList.add('on'); };
 const release = () => { if (!hold) return; if (gen && performance.now() - downAt < 260) { hold = false; $('s').classList.remove('on'); quick(.5); return; } want = max(pull, .40); hold = false; $('s').classList.remove('on'); };
 const physics = dt => {
   if (qk) { qk.t += dt; const k = qk.t / qk.T, top = max(qk.q0, min(.26, qk.T * .55)); if (k < .55) { const e = k / .55; q = lerp(qk.q0, top, e * e * (3 - 2 * e)); vq = .1; } else if (k < 1) { q = lerp(top, -GAP, ((k - .55) / .45) ** 2); vq = -.1; } else { q = -GAP; vq = .5; qk = null; struck(1.55); if (queue > 0 && Z < MAX && Z !== 108) { queue--; goZ(Z + 1, .15); quick(.26); } else queue = 0; } return; }
@@ -163,22 +151,22 @@ const pose = () => {
 };
 
 /* ── 元素の鐘 ── */
-const quick = T => { hold = false; want = 0; armed = false; if (solo) setSolo(false); if (cur === '鐘の中') pick('梵鐘'); qk = { t: 0, T, q0: q }; };
+const quick = T => { hold = false; want = 0; armed = false; qk = { t: 0, T, q0: q }; };
 const LUM = h => { const c = new T.Color(h); return c.r * .2126 + c.g * .7152 + c.b * .0722; };
 const ratio = r => r >= 10 ? r.toFixed(0) : r.toFixed(r < 1 ? 2 : 1);
 const card = () => { const e = EL[Z], y = $('e').querySelector('.y'), [h, k] = $('e').querySelectorAll('h2,.h p'); y.textContent = e.sym; const gas = e.state === 'gas'; y.style.background = gas ? '#14172b' : e.color; y.style.color = gas ? e.glow : LUM(e.color) > .22 ? '#14172b' : '#f3f1ec'; h.textContent = e.name; h.className = e.name.length > 7 ? 's' : ''; k.textContent = `${Z}番・${e.kind}` + (e.half ? '・放射性' : '');
   $('e').querySelector('.o').innerHTML = (e.state === 'solid' ? (Z === 29 ? `音の高さの基準 <span>` : `音の高さ 銅の${ratio(e.ratio)}倍 <span>`) + `（${e.basis}）</span>` + (e.young ? `<br><span>ヤング率 ${e.young} GPa・密度 ${e.rho} g/cm³</span>` : '') : '鐘の音は鳴らない') + (e.half ? `<br>いちばん長い半減期 ${e.half}` : ''); $('e').querySelector('.n').textContent = e.note; $('e').querySelector('.n').hidden = !e.note; };
 const notice = () => { $('w').innerHTML = ex ? '<b>音の差を、実際の比より誇張しています。</b>余韻の長さは仮の値です。' : '音の高さは √(ヤング率÷密度) に比例。全体を約1オクターブ上げています。余韻の長さは仮の値です。'; };
-const goZ = (z, d = .7) => { Z = clamp(z, 1, MAX); done = false; count = Z - 1; dawnTo = Z > 108 ? 1 : 0; genso.set(EL[Z], still ? .05 : d); $('m').classList.remove('on'); card(); show(); if (wide) { wide = false; if (cur === '梵鐘') pick('梵鐘'); } if (vista) { vista = false; if (cur === '全景') pick('梵鐘'); } };
-const struckG = v => { const e = EL[Z]; hitT = clock; hitV = clamp(v / 1.9) * (e.state === 'solid' ? 1 : .35); done = true; count = Z; snd.strike(clamp(v / 1.9), elementTone(e, ex), pace && pace < 2 || queue > 0); genso.strike(hitV); show(); if (e.state === 'liquid' && cur === '梵鐘' && !(pace && pace < 3)) { wide = true; innerWidth / innerHeight < .8 ? go([1.42, 1.75, 3.45], [.12, 1.05, 0], .12) : go([1.9, 1.75, 4.3], [.16, .98, 0], .12); } if (Z === 108 || Z === MAX) { const z = Z; queue = 0; if (z === MAX) setPace(0); else nextAuto = clock + 9; setTimeout(() => { if (!gen || Z !== z || !done) return; dawnTo = 1; say(z === 108 ? '百八打。鐘は消え、年が明けました\n新年の鐘を、あと十打' : '百十八打\n周期表の端まで撞き終えました', 16000); if (cur !== '全景') { pick('全景'); vista = true; } }, z === 108 ? 2600 : 1600); } };   // 108 番で年が明け、続きは夜明けの空の下で撞く
+const goZ = (z, d = .7) => { Z = clamp(z, 1, MAX); done = false; count = Z - 1; dawnTo = Z > 108 ? 1 : 0; genso.set(EL[Z], still ? .05 : d); $('m').classList.remove('on'); card(); show(); };
+const struckG = v => { const e = EL[Z]; hitT = clock; hitV = clamp(v / 1.9) * (e.state === 'solid' ? 1 : .35); done = true; count = Z; snd.strike(clamp(v / 1.9), elementTone(e, ex), pace && pace < 2 || queue > 0); genso.strike(hitV); show(); if (Z === 108 || Z === MAX) { const z = Z; queue = 0; if (z === MAX) setPace(0); else nextAuto = clock + 9; setTimeout(() => { if (!gen || Z !== z || !done) return; dawnTo = 1; say(z === 108 ? '百八打。鐘は消え、年が明けました\n新年の鐘を、あと十打' : '百十八打\n周期表の端まで撞き終えました', 16000); }, z === 108 ? 2600 : 1600); } };   // 108 番で年が明け、続きは夜明けの空の下で撞く
 const jump = z => { setPace(0); queue = 0; qk = null; goZ(z); };
 const ring1 = z => { snd.unlock(); jump(z); quick(.75); };   // 選んですぐ撞く
 const setPace = p => { pace = p; nextAuto = clock; $('gp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === p && p > 0)); if (p) { snd.unlock(); if (Z === MAX && done) goZ(1); } };
 const runPace = () => { if (!pace || qk || hold || want || armed || clock < nextAuto) return; const T0 = min(.75, pace * .8); if (done) goZ(Z + 1, min(.6, pace * .4)); quick(T0); nextAuto = clock + pace; };
 const setGen = (b, z = 1) => {
-  const first = b && !genso; if (first) genso = buildGenso(K, bell, BY); if (auto) setAuto(false); if (naming) setNames(false); setPace(0); snd.hush(); gen = b; ringN(b ? MAX : 108); vista = false; queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; if (!b) dawn = 1e-4;
-  document.body.classList.toggle('gen', b); $('gen').textContent = b ? '青銅で撞く' : '元素で撞く'; for (const i of ['e', 'gc', 'gp', 'w', 'gx']) $(i).hidden = !b; $('auto').hidden = b; $('names').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
-  size(); genso.enable(b); if (b) { if (solo) setSolo(false); goZ(z); pick('梵鐘'); notice(); if (first) R.compile(scene, cam); } else { count = 0; show(); } R.shadowMap.needsUpdate = true;
+  const first = b && !genso; if (first) genso = buildGenso(K, bell, BY); if (auto) setAuto(false); setPace(0); snd.hush(); gen = b; ringN(b ? MAX : 108); queue = 0; qk = null; hold = false; want = 0; armed = false; done = false; dawnTo = 0; if (!b) dawn = 1e-4;
+  document.body.classList.toggle('gen', b); $('gen').textContent = b ? '青銅で撞く' : '元素で撞く'; for (const i of ['e', 'gc', 'gp', 'w', 'gx']) $(i).hidden = !b; $('auto').hidden = b; document.querySelector('h1').textContent = b ? '元素の鐘' : '除夜の鐘'; $('m').classList.remove('on');
+  size(); genso.enable(b); if (b) { goZ(z); notice(); if (first) R.compile(scene, cam); } else { count = 0; show(); } R.shadowMap.needsUpdate = true;
 };
 { // 周期表
   const cell = z => { if (z === 1) return [1, 1]; if (z === 2) return [1, 18]; for (const [r, a, n] of [[2, 3, 8], [3, 11, 8]]) if (z < a + n) return [r, z - a < 2 ? z - a + 1 : z - a + 11]; if (z < 37) return [4, z - 18]; if (z < 55) return [5, z - 36]; if (z < 57) return [6, z - 54]; if (z < 72) return [9, z - 54]; if (z < 87) return [6, z - 68]; if (z < 89) return [7, z - 86]; if (z < 104) return [10, z - 86]; return [7, z - 100]; };
@@ -189,52 +177,16 @@ const setGen = (b, z = 1) => {
 const night = { moon: moon.color.clone(), fog: scene.fog.color.clone(), hemi: hemi.color.clone(), gnd: hemi.groundColor.clone() }, morn = { moon: new T.Color(0xffc796), fog: new T.Color(0x8a6a66), hemi: new T.Color(0xa9b8e0), gnd: new T.Color(0x8a7268) };
 const daybreak = dt => { if (dawn === dawnTo) return; const d = dawnTo - dawn; dawn = abs(d) < .002 ? dawnTo : dawn + Math.sign(d) * min(abs(d), dt * (d > 0 ? .22 : 1.6)); const e = smooth(0, 1, dawn); garden.userData.sky.material.uniforms.dawn.value = e; moon.color.lerpColors(night.moon, morn.moon, e); moon.intensity = lerp(1.15, 2.3, e); scene.fog.color.lerpColors(night.fog, morn.fog, e); hemi.color.lerpColors(night.hemi, morn.hemi, e); hemi.groundColor.lerpColors(night.gnd, morn.gnd, e); hemi.intensity = lerp(.5, 1.5, e); };
 
-/* ── 各部の名称 ── */
-const S = bell.userData.surf, A = [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4], B4 = [0, PI / 2, PI, 3 * PI / 2], B2 = [PI / 2, 3 * PI / 2], E = Array.from({ length: 16 }, (_, i) => i * PI / 8);
-const parts = [
-  ['火焔宝珠', 'かえんほうじゅ', '竜頭の頂に載る、炎に包まれた宝の珠。蓮の花の台に据えられている。', () => V(0, 1.565, .03), [.45, 2.5, .8], [0, 2.27, 0]],
-  ['竜頭', 'りゅうず', '鐘を吊るす環。背中合わせの双頭の龍で、吼え声の大きい龍の子「蒲牢（ほろう）」をかたどるとされる。胴の下に吊り金具が通る。', () => V(.09, 1.450, .035), [.85, 2.35, .85], [.05, 2.12, 0]],
-  ['笠形', 'かさがた', '鐘の天井にあたる、ゆるく盛り上がった面。二組の圏線がめぐる。', () => V(0, 0, 0), [1.0, 2.55, 1.2], [0, 1.93, 0], E, .24, 1.245],
-  ['上帯', 'じょうたい', '肩のすぐ下をめぐる帯。この鐘では飛雲文を鋳出している。', null, [1.0, 1.95, 1.2], [.18, 1.82, .2], E, 1.117],
-  ['乳', 'ち', '鐘の肩に並ぶ突起。四つの区画に二十五ずつ、縦帯に八つ、合わせて百八。煩悩の数になぞらえる。', null, [.95, 1.75, .95], [.24, 1.66, .24], A, .947],
-  ['池の間', 'いけのま', '銘文を入れる四つの区画。正面は涅槃経の無常偈「諸行無常 是生滅法 生滅滅已 寂滅為樂」。', null, [1.0, 1.42, 1.0], [.24, 1.37, .24], A, .643],
-  ['縦帯', 'じゅうたい', '鐘身を縦に四つに分ける帯。中帯と交わる姿を僧の衣に見立て、袈裟襷（けさだすき）と呼ぶ。', null, [1.35, 1.4, .5], [.3, 1.35, .02], B4, .72],
-  ['撞座', 'つきざ', '撞木が当たるところ。八葉の蓮華文で、前後に二か所ある。ここだけ緑青が落ち、地金が光る。', null, [1.00, 1.40, .66], [.37, 1.13, .01], B2, .406, .02],
-  ['中帯', 'ちゅうたい', '撞座の高さで鐘を横にめぐる帯。', null, [1.0, 1.2, 1.0], [.26, 1.12, .26], A, .406],
-  ['草の間', 'くさのま', '中帯の下の区画。この鐘では蓮華と唐草を配した。', null, [.95, 1.0, .95], [.27, .98, .27], A, .265],
-  ['下帯', 'かたい', '裾をめぐる帯。唐草文が途切れずに一周する。', null, [.95, .86, .95], [.28, .85, .28], E, .14],
-  ['駒の爪', 'こまのつめ', '厚く張り出した口縁。馬の蹄に似ることからこの名がある。', null, [1.1, .62, 1.1], [.28, .76, .28], E, .03, .02],
-  ['撞木', 'しゅもく', '鐘を撞く丸太。音をやわらげる棕櫚（しゅろ）の木がよく使われる。二組の縄で梁から水平に吊る。', 'log', [3.3, 1.35, 2.6], [1.35, 1.35, 0]]];
-const box = $('p'), svg = box.querySelector('svg'), els = parts.map((p, i) => { const b = document.createElement('button'); b.textContent = p[0]; b.id = 'part' + i; b.onclick = () => pickPart(i); box.append(b); const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 3); svg.append(l, c); return { b, l, c, w: 0 }; });
-let part = -1; const pickPart = i => { part = i; els.forEach((e, j) => e.b.setAttribute('aria-pressed', j === i)); $('d').hidden = i < 0; if (i < 0) return; const p = parts[i]; $('d').querySelector('h2').innerHTML = `${p[0]}<span>${p[1]}</span>`; $('d').querySelector('p').textContent = p[2]; if (p[3] === 'log' && solo) setSolo(false); go(p[4], p[5], .7); };
-$('dx').onclick = () => pickPart(-1);
-const labels = () => {
-  const W = innerWidth, H = innerHeight, az = Math.atan2(cam.position.x, cam.position.z), L = [[], []], cx = V(0, 1.4, 0).project(cam).x, tmp = V();
-  parts.forEach((p, i) => {
-    const e = els[i]; let w, vis = true; const lp = p[3];
-    if (lp === 'log') { w = V(.98 + q, 1.17, .085); vis = !solo; }
-    else { let l; if (p[6]) { let b = p[6][0], bd = 9; for (const t of p[6]) { const d = abs(Math.atan2(sin(t - az), cos(t - az))); if (d < bd) { bd = d; b = t; } } l = i === 2 ? V(sin(b) * p[7], p[8], cos(b) * p[7]) : S(b, p[7], p[8] || .006); vis = bd < 1.25; } else l = lp(); if (i === 1 && cam.position.x < 0) l.x *= -1; if (i < 2 && cam.position.z < 0) l.z *= -1; w = l.add(V(0, BY, 0)); }
-    tmp.copy(w).project(cam); const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H; vis &&= tmp.z < 1 && x > 0 && x < W && y > 10 && y < H - 60;
-    e.b.hidden = !vis; e.l.style.display = e.c.style.display = vis ? '' : 'none'; if (!vis) return; e.x = x; e.y = y; e.w ||= e.b.offsetWidth; L[i % 2].push(e);
-  });
-  const top = 16, bot = H - (W < 640 ? 250 : 190), xl = W < 640 ? 10 : max(110, W * .5 - H * .52), xr = W < 640 ? W - 12 : min(W - 24, W * .5 + H * .52);
-  L.forEach((a, s) => { a.sort((m, n) => m.y - n.y); const g = 38, t0 = s && part >= 0 ? $('d').offsetHeight + 34 : top; let y = t0; a.forEach(e => { e.ly = max(y, e.y - 16); y = e.ly + g; }); let b = bot; for (let i = a.length - 1; i >= 0; i--) { a[i].ly = min(a[i].ly, b); b = a[i].ly - g; }
-    a.forEach(e => { const lx = s ? xr - e.w : xl; e.b.style.transform = `translate(${lx | 0}px,${e.ly | 0}px)`; const ex = s ? lx : lx + e.w; e.l.setAttribute('x1', ex); e.l.setAttribute('y1', e.ly + 16); e.l.setAttribute('x2', e.x); e.l.setAttribute('y2', e.y); e.c.setAttribute('cx', e.x); e.c.setAttribute('cy', e.y); }); });
-};
-
 /* ── 操作 ── */
-const vb = $('v'); vb.innerHTML = Object.keys(views).map((k, i) => `<button id="view${i}" data-v="${k}">${k}</button>`).join('') + '<hr><div class="g" id="gc" hidden><span>聞き比べ</span>' + [82, 79, 29, 13, 4].map(z => `<button data-r="${z}">${EL[z].name}</button>`).join('') + '</div><div class="g" id="gp" hidden><span>続けて撞く</span>' + [[3, '3秒ごと'], [1, '1秒ごと'], [.25, '早送り']].map(([p, t]) => `<button data-p="${p}" aria-pressed="false">${t}</button>`).join('') + '</div><p id="w" hidden></p>' + [['gen', '元素で撞く'], ['names', '各部の名称'], ['solo', '鐘だけ見る'], ['auto', '続けて撞く'], ['mute', '音を消す'], ['gx', '音の差を誇張']].map(([i, t]) => `<button id="${i}"${i === 'gen' ? '' : ' aria-pressed="false"'}>${t}</button>`).join('');
-$('gx').hidden = true; const mark = () => vb.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cur));
-const pick = (k, now) => { cur = k; const [p, t, f] = views[k]; if (solo && ['全景', '軒下', '屋根'].includes(k)) setSolo(false); go(p, t, f, now); mark(); };
-const setSolo = b => { solo = b; $('solo').setAttribute('aria-pressed', b); shoro.visible = !b; garden.children.forEach(o => { if (!o.isLight) o.visible = !b; }); snow.visible = !b; R.shadowMap.needsUpdate = true; if (b && !['梵鐘', '竜頭', '撞座', '銘文', '鐘の中'].includes(cur)) pick('梵鐘'); };
-const setNames = b => { naming = b; $('names').setAttribute('aria-pressed', b); box.hidden = !b; document.body.classList.toggle('names', b); if (!b) pickPart(-1); else { els.forEach(e => e.w = 0); pick('梵鐘'); } };
-const setAuto = b => { auto = b; $('auto').setAttribute('aria-pressed', b); nextAuto = 0; if (b) { snd.unlock(); if (count >= 108) { count = 0; show(); } if (solo) setSolo(false); } };
-vb.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) ring1(+b.dataset.r); else if (b.dataset.p) setPace(+b.dataset.p === pace ? 0 : +b.dataset.p); else if (b.id === 'gx') { ex = !ex; b.setAttribute('aria-pressed', ex); notice(); } else if (b.id === 'gen') { if (genso) setGen(!gen); else { say('元素の鐘を支度しています'); setTimeout(() => setGen(true), 80); } } else if (b.dataset.v) { if (part >= 0) pickPart(-1); pick(b.dataset.v); } else if (b.id === 'names') setNames(!naming); else if (b.id === 'solo') setSolo(!solo); else if (b.id === 'auto') setAuto(!auto); else { snd.on = !snd.on; b.setAttribute('aria-pressed', !snd.on); } };
+const vb = $('v'); vb.innerHTML = '<div class="g" id="gc" hidden><span>聞き比べ</span>' + [82, 79, 29, 13, 4].map(z => `<button data-r="${z}">${EL[z].name}</button>`).join('') + '</div><div class="g" id="gp" hidden><span>続けて撞く</span>' + [[3, '3秒ごと'], [1, '1秒ごと'], [.25, '早送り']].map(([p, t]) => `<button data-p="${p}" aria-pressed="false">${t}</button>`).join('') + '</div><p id="w" hidden></p>' + [['gen', '元素で撞く'], ['auto', '続けて撞く'], ['mute', '音を消す'], ['gx', '音の差を誇張'], ['home', '全景に戻す']].map(([i, t]) => `<button id="${i}"${i === 'gen' || i === 'home' ? '' : ' aria-pressed="false"'}>${t}</button>`).join('');
+$('gx').hidden = true;
+const setAuto = b => { auto = b; $('auto').setAttribute('aria-pressed', b); nextAuto = 0; if (b) { snd.unlock(); if (count >= 108) { count = 0; show(); } } };
+vb.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) ring1(+b.dataset.r); else if (b.dataset.p) setPace(+b.dataset.p === pace ? 0 : +b.dataset.p); else if (b.id === 'gx') { ex = !ex; b.setAttribute('aria-pressed', ex); notice(); } else if (b.id === 'gen') { if (genso) setGen(!gen); else { say('元素の鐘を支度しています'); setTimeout(() => setGen(true), 80); } } else if (b.id === 'home') home(); else if (b.id === 'auto') setAuto(!auto); else { snd.on = !snd.on; b.setAttribute('aria-pressed', !snd.on); } };
 const sb = $('s'); sb.onpointerdown = e => { if (e.button) return; sb.setPointerCapture(e.pointerId); press(); }; sb.onpointerup = sb.onpointercancel = release; sb.oncontextmenu = e => e.preventDefault();
-addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (document.activeElement === sb || document.activeElement === document.body)) { e.preventDefault(); press(); } if (e.key === 'Escape') pickPart(-1); if (gen && !$('t').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $(e.key === 'ArrowLeft' ? 'ep' : 'en').click(); }); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); }); addEventListener('blur', release);
+addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (document.activeElement === sb || document.activeElement === document.body)) { e.preventDefault(); press(); } if (gen && !$('t').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) $(e.key === 'ArrowLeft' ? 'ep' : 'en').click(); }); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); }); addEventListener('blur', release);
 
 const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; cam.zoom = gen && w / h < .8 ? .80 : 1; w < 640 ? cam.setViewOffset(w, h, 0, h * (gen ? .125 : .10), w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix(); snowU.h.value = h * dpr; };
-addEventListener('resize', () => { size(); els.forEach(e => e.w = 0); }); size(); pick('全景', true); show();
+addEventListener('resize', size); size(); home(true); show();
 
 let last = performance.now(), slow = 0, frames = 0;
 const frame = now => {
@@ -242,16 +194,16 @@ const frame = now => {
   if (auto && !hold && !want && !armed && clock > nextAuto && abs(vq) < .3) { press(); setTimeout(release, 1050); nextAuto = clock + 9; }
   if (gen) runPace(); for (let i = 0; i < 6; i++) physics(dt / 6); pose(); daybreak(dt); if (gen && genso.update(dt, clock, innerHeight * dpr)) R.shadowMap.needsUpdate = true;
   if (fly) { fly.u = min(1, fly.u + dt / 1.5); const e = fly.u * fly.u * (3 - 2 * fly.u); ctl.target.lerpVectors(fly.t0, fly.b, e); const o0 = fly.p0.clone().sub(fly.t0), o1 = fly.a.clone().sub(fly.b), s0 = new T.Spherical().setFromVector3(o0), s1 = new T.Spherical().setFromVector3(o1); let dth = s1.theta - s0.theta; dth = Math.atan2(sin(dth), cos(dth)); cam.position.setFromSpherical(new T.Spherical(lerp(s0.radius, s1.radius, e), lerp(s0.phi, s1.phi, e), s0.theta + dth * e)).add(ctl.target); if (fly.u >= 1) fly = null; }
-  inl.intensity = lerp(inl.intensity, cur === '鐘の中' ? 1.5 : 0, .06); ctl.update(dt); const fl = inHouse(cam.position) ? .06 : -.74; if (cur !== '鐘の中' && !solo && cam.position.y < fl) cam.position.y = fl;
-  if (!still) lan.forEach((l, i) => l.intensity = l.userData.b * (solo ? .0 : 1) * (.93 + .07 * sin(clock * (5 + i) + i * 2) * sin(clock * 3.1 + i)));
+  ctl.update(dt); const fl = inHouse(cam.position) ? .06 : -.74; if (cam.position.y < fl) cam.position.y = fl;
+  if (!still) lan.forEach((l, i) => l.intensity = l.userData.b * (.93 + .07 * sin(clock * (5 + i) + i * 2) * sin(clock * 3.1 + i)));
   snowU.t.value = clock; const mv = abs(vq) > .01 || hold; if (mv || trackMove) R.shadowMap.needsUpdate = true; trackMove = mv;
-  comp.render(dt); if (naming) labels();
+  comp.render(dt);
   if (++frames > 20 && dpr > 1) { slow = lerp(slow, raw, .06); if (slow > .034 && frames > 70) { dpr = max(1, dpr - .35); frames = 0; slow = 0; size(); } }
 };
 { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} const z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h !== '青銅' && h !== 'bronze') { await step('元素の鐘を支度しています', 96); setGen(true, z >= 1 && z <= MAX ? z : 1); } }   // はじめは元素の鐘。#79 / #Au / #金 でその元素、#青銅 / #bronze で青銅の鐘
 await step('除夜の支度が整いました', 100); R.shadowMap.needsUpdate = true; R.compile(scene, cam); requestAnimationFrame(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }));
-window.joya = { setGen, jump, ring1, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, ex, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, pick, setSolo, setNames, pickPart, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
+window.joya = { setGen, jump, ring1, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, ex, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, home, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, hitV, clock }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
 </body>
