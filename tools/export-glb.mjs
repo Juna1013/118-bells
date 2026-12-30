@@ -3,7 +3,8 @@
 import { chromium } from 'playwright-core';
 import { writeFileSync } from 'node:fs';
 const [, , url, out] = process.argv, b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal'] }), p = await b.newPage();
-await p.goto(url); await p.waitForFunction(() => window.joya, null, { timeout: 40000 });
+await p.goto(new URL('#bronze', url).href);   // 初期表示は元素の鐘なので、青銅で開く
+await p.waitForFunction(() => window.joya, null, { timeout: 40000 });
 for (const [name, parts] of [['bonsho', ['bell']], ['joya-no-kane', ['bell', 'shoro']]]) {
   const s = await p.evaluate(async parts => {
     const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), { T, bell } = joya, root = new T.Group(); root.name = '除夜の鐘';
