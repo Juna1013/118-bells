@@ -49,7 +49,7 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 #m.on{opacity:1}.gen #m{white-space:pre-line}.gen #k{text-wrap:balance}
 @media(min-width:641px) and (max-width:1240px){.gen #m{left:calc((100vw - 330px - 3vw + 60px)/2);max-width:calc(100vw - 330px - 3vw - 110px);font-size:clamp(20px,2.7vw,32px)}}
 #l{position:fixed;inset:0;background:#0b0e1f;display:grid;place-content:center;text-align:center;transition:opacity 1.1s;z-index:5}
-#l p{margin:0 0 14px;font:500 18px "Shippori Mincho B1","Hiragino Mincho ProN",serif}#l i{display:block;width:220px;height:3px;background:#2a2f4c}#l i::before{content:"";display:block;height:100%;width:var(--w,4%);background:#c3281f;transition:width .3s}
+#l p{margin:0 0 14px;font:500 18px "Shippori Mincho B1","Hiragino Mincho ProN",serif}#l i{display:block;width:220px;height:3px;background:#2a2f4c;overflow:hidden}#l b{display:block;height:100%;background:#c3281f;transform:scaleX(0);transform-origin:0 0;will-change:transform}
 @media(max-width:640px){#e .x{display:none}#e .x+br{display:none}#e .f{margin-top:6px}nav{flex-direction:column-reverse;align-items:center;gap:8px;padding-bottom:10px}.v{justify-content:center}.v{gap:2px 0}.v button{padding:0 7px;font-size:14px}.gen h1{font-size:27px;left:12px;top:14px}#e{left:58px;right:10px;top:10px;width:auto;padding:10px 12px 4px}#e .h{grid-template-columns:54px 1fr;gap:0 10px}#e .y{height:54px;font-size:25px}#e h2{font-size:20px}#e>p{margin-top:6px;font-size:14px;line-height:1.5}#e .b{margin-top:2px}.gen nav{gap:2px}.g{justify-content:center}.g>span{min-width:0;padding:0 4px}#s{width:124px;height:124px}#s b{inset:18px;font-size:23px}.gen #s{width:104px;height:104px}.gen #s b{inset:15px;font-size:20px}.gen #m{top:32vh;max-width:calc(100vw - 40px)}}
 @media(max-height:560px){#s{width:112px;height:112px}#s b{inset:16px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -65,7 +65,12 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
   <div class="v" id="v"></div>
   <button id="s" aria-label="鐘を撞く。長押しで撞木を引き、離すと撞く"><svg viewBox="-74 -74 148 148" aria-hidden="true"></svg><b><span id="n">撞く</span><small id="k">長押しで引く</small></b></button>
 </nav>
-<div id="l"><p id="lt">鐘を鋳ています</p><i></i></div>
+<div id="l"><p id="lt">鐘を鋳ています</p><i><b id="lb"></b></i></div>
+<script>
+// ゲージ: to へ近づくほどゆっくり進む一本の曲線。transform だけを動かすので、鐘を作る重い処理の間も止まらない
+var gauge = (() => { const b = document.getElementById('lb'); let now; return (to, tau, end) => { const m = getComputedStyle(b).transform, from = m === 'none' ? 0 : +m.slice(7).split(',')[0], N = 48, old = now; now = b.animate(end ? [{ transform: `scaleX(${from})` }, { transform: `scaleX(${to})` }] : Array.from({ length: N + 1 }, (_, i) => { const t = (i / N) ** 2 * 16; return { offset: (i / N) ** 2, transform: `scaleX(${to - (to - from) * (.55 * Math.exp(-t) + .45 * Math.exp(-t / 4))})` }; }), { duration: end ? tau : tau * 16, easing: end ? 'cubic-bezier(.3,0,.3,1)' : 'linear', fill: 'forwards' }); old?.cancel(); return now; }; })();
+gauge(.4, 1100);
+</script>
 
 <script src="sculpt-data.js"></script>
 <script src="model/kit.js"></script>
@@ -78,23 +83,23 @@ nav>*{pointer-events:auto;position:relative}body::after{content:"";position:fixe
 <script src="sound.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-const $ = i => document.getElementById(i), lt = $('lt'), fail = e => { lt.textContent = '3Dを表示できませんでした（' + (e?.message || e) + '）'; console.error(e); };
+const $ = i => document.getElementById(i), lt = $('lt'), fail = e => { $('lb')?.getAnimations().forEach(a => a.pause()); lt.textContent = '3Dを表示できませんでした（' + (e?.message || e) + '）'; console.error(e); };
 try {
 const T = await import('three');
 const [{ OrbitControls }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(['controls/OrbitControls', 'postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/UnrealBloomPass', 'postprocessing/OutputPass'].map(p => import(`three/addons/${p}.js`)));
 const K = Kit(T), { V, lerp, clamp, smooth } = K, { PI, sin, cos, abs, min, max } = Math;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, big = min(innerWidth, innerHeight) > 520 && !/Mobi|Android/i.test(navigator.userAgent);
-const step = async (t, w) => { lt.textContent = t; $('l').style.setProperty('--w', w + '%'); await new Promise(r => setTimeout(r, 30)); };
+const paint = () => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 80); }), step = async t => { lt.textContent = t; await paint(); };   // 裏のタブでは描画が来ないので、時間でも進める
 
 const R = new T.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
 let dpr = min(devicePixelRatio || 1, big ? 2 : 1.75); R.setPixelRatio(dpr);
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .05, 400);
-await step('銘文の文字を選んでいます', 12);
+await paint(); gauge(.96, 1000); await step('銘文の文字を選んでいます');
 await Promise.race([Promise.all(['800 100px "Shippori Mincho B1"'].map(f => document.fonts.load(f, '諸行無常是生滅法已寂為樂一打鐘聲當願衆脱三界苦得見菩提天下和順日月清明風雨以時災厲不起除夜之令八年歳次丙午十二'))), new Promise(r => setTimeout(r, 3500))]);
-await step('鐘を鋳ています', 25); const M = buildMaterials(K), bell = buildBell(K, { big });
-await step('鐘楼を組んでいます', 55); const shoro = buildShoro(K, M);
-await step('雪を降らせています', 78); const garden = buildGarden(K, M);
+await step('鐘を鋳ています'); const M = buildMaterials(K), bell = buildBell(K, { big });
+await step('鐘楼を組んでいます'); const shoro = buildShoro(K, M);
+await step('雪を降らせています'); const garden = buildGarden(K, M);
 const BY = .72, PV = 2.16, bellPivot = new T.Group(); bellPivot.position.y = PV; bell.position.y = BY - PV; bellPivot.add(bell); scene.add(bellPivot, shoro, garden);
 scene.background = new T.Color(0x0c1024); scene.fog = new T.FogExp2(0x0d1022, .024);
 
@@ -212,9 +217,10 @@ const frame = now => {
   comp.render(dt);
   if (++frames > 20 && dpr > 1) { slow = lerp(slow, raw, .06); if (slow > .034 && frames > 70) { dpr = max(1, dpr - .35); frames = 0; slow = 0; size(); } }
 };
-{ let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} const z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h !== '青銅' && h !== 'bronze') { await step('元素の鐘を支度しています', 96); setGen(true, z >= 1 && z <= MAX ? z : 1); } }   // はじめは元素の鐘。#79 / #Au / #金 でその元素、#青銅 / #bronze で青銅の鐘
-await step('除夜の支度が整いました', 100); R.shadowMap.needsUpdate = true; R.compile(scene, cam); requestAnimationFrame(frame);
-requestAnimationFrame(() => requestAnimationFrame(() => { $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }));
+{ let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch {} const z = +h || EL.findIndex(e => e && (e.sym === h || e.name === h)); if (h !== '青銅' && h !== 'bronze') { await step('元素の鐘を支度しています'); setGen(true, z >= 1 && z <= MAX ? z : 1); } }   // はじめは元素の鐘。#79 / #Au / #金 でその元素、#青銅 / #bronze で青銅の鐘
+await step('灯りをともしています'); R.shadowMap.needsUpdate = true; R.setRenderTarget(comp.readBuffer); await Promise.race([R.compileAsync(scene, cam), new Promise(r => setTimeout(r, 4000))]); R.setRenderTarget(null);   // 描く先を合わせて先に準備し、開いた直後の引っかかりを防ぐ
+last = performance.now(); requestAnimationFrame(frame); await paint(); await paint(); lt.textContent = '除夜の支度が整いました';
+{ const a = gauge(1, 520, true); await Promise.race([a.finished, new Promise(r => setTimeout(r, 800))]); $('l').style.opacity = 0; $('l').style.pointerEvents = 'none'; setTimeout(() => $('l').remove(), 1200); }
 window.joya = { setGen, jump, setFix, get fixed() { return fixed; }, spec, setPace, get gen() { return { gen, Z, done, pace, queue, qk: !!qk, dawn, u: genso?.u }; }, snd, T, scene, bell, shoro, garden, cam, ctl, home, press, release, get count() { return count; }, set count(n) { count = n; show(); }, get state() { return { q, vq, phi, om, clock, mass: mass() }; }, get dpr() { return dpr; } };
 } catch (e) { fail(e); }
 </script>
