@@ -50,6 +50,15 @@ python3 -m http.server 8000
 
 ブラウザで <http://localhost:8000> を開くと鐘が表示されます。
 
+## Lint 🔍
+
+[Biome](https://biomejs.dev) でコードをチェックします。ファイルは書き換えません。事前に [Node.js](https://nodejs.org) をインストールしておく必要があります。
+
+```bash
+npm install
+npm run lint
+```
+
 ## Tools 🛠️
 
 モデルのデータを作り直すときだけ使います。事前に [Node.js](https://nodejs.org) をインストールしておく必要があります。
