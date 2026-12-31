@@ -1,0 +1,10 @@
+{
+  "name": "118-bells",
+  "private": true,
+  "scripts": {
+    "lint": "biome lint"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}
